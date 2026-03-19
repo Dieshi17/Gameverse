@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMEVERSE — Descubre. Juega. Conquista.</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b14;
+    --bg2: #0d1220;
+    --bg3: #111827;
+    --accent: #00f5d4;
+    --accent2: #f72585;
+    --accent3: #ffd60a;
+    --text: #e8eaf0;
+    --text2: #8892a4;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(0,245,212,0.15);
+    --glow: 0 0 30px rgba(0,245,212,0.3);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* SCANLINE OVERLAY */
+  body::before {
+    content:'';
+    position:fixed; top:0; left:0; width:100%; height:100%; z-index:9999;
+    pointer-events:none;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  }
+
+  /* CURSOR */
+  body { cursor: crosshair; }
+  a, button { cursor: pointer; }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:1000;
+    background: rgba(7,11,20,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(0,245,212,0.6);
+    position: relative;
+  }
+  .nav-logo span { color: var(--accent2); }
+  .nav-links { display:flex; gap:2rem; list-style:none; }
+  .nav-links a {
+    text-decoration:none; color: var(--text2);
+    font-size:0.95rem; font-weight:600; letter-spacing:2px; text-transform:uppercase;
+    transition: color 0.2s, text-shadow 0.2s;
+    position:relative;
+  }
+  .nav-links a::after {
+    content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px;
+    background: var(--accent); transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width:100%; }
+  .nav-links a.active { color: var(--accent); }
+  .nav-links a.active::after { width:100%; }
+  .nav-right { display:flex; gap:1rem; align-items:center; }
+  .btn-profile {
+    background: linear-gradient(135deg, var(--accent2), #b5179e);
+    color: #fff; border:none; padding: 8px 20px;
+    font-family:'Rajdhani',sans-serif; font-weight:700; font-size:0.9rem;
+    letter-spacing:2px; text-transform:uppercase;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-profile:hover { transform:scale(1.05); box-shadow: 0 0 20px rgba(247,37,133,0.5); }
+
+  /* PAGES */
+  .page { display:none; min-height:100vh; padding-top:64px; }
+  .page.active { display:block; }
+
+  /* ===== HERO / HOME ===== */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex; flex-direction:column; justify-content: center; align-items: flex-start;
+    padding: 0 6rem;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    background:
+      radial-gradient(ellipse at 70% 50%, rgba(247,37,133,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 30% 80%, rgba(0,245,212,0.08) 0%, transparent 50%),
+      url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="none"/><path d="M0 30 L30 0 L60 30 L30 60 Z" fill="none" stroke="rgba(0,245,212,0.05)" stroke-width="0.5"/></svg>') repeat;
+    z-index:0;
+  }
+  .hero-grid {
+    position:absolute; right:0; top:0; width:55%; height:100%;
+    background: repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(0,245,212,0.03) 60px, rgba(0,245,212,0.03) 61px),
+                repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(0,245,212,0.03) 60px, rgba(0,245,212,0.03) 61px);
+    z-index:0;
+  }
+  .hero-content { position:relative; z-index:1; max-width:700px; }
+  .hero-tag {
+    font-family:'Share Tech Mono',monospace; font-size:0.8rem; color:var(--accent);
+    letter-spacing:4px; margin-bottom:1.5rem;
+    animation: fadeSlideUp 0.8s ease both;
+  }
+  .hero-title {
+    font-family:'Bebas Neue',sans-serif; font-size:clamp(4rem,9vw,9rem);
+    line-height:0.9; letter-spacing:2px;
+    animation: fadeSlideUp 0.8s 0.15s ease both;
+  }
+  .hero-title .line2 { color: var(--accent); text-shadow: 0 0 40px rgba(0,245,212,0.4); }
+  .hero-title .line3 { color: var(--accent2); text-shadow: 0 0 40px rgba(247,37,133,0.4); }
+  .hero-sub {
+    margin-top:1.5rem; font-size:1.2rem; color:var(--text2); max-width:500px; line-height:1.6;
+    animation: fadeSlideUp 0.8s 0.3s ease both;
+  }
+  .hero-btns {
+    display:flex; gap:1.5rem; margin-top:2.5rem;
+    animation: fadeSlideUp 0.8s 0.45s ease both;
+  }
+  .btn-primary {
+    background: var(--accent); color: var(--bg);
+    border:none; padding: 14px 36px;
+    font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1rem; letter-spacing:3px; text-transform:uppercase;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform:translateY(-3px); box-shadow: 0 10px 30px rgba(0,245,212,0.4); }
+  .btn-secondary {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border); padding: 14px 36px;
+    font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1rem; letter-spacing:3px; text-transform:uppercase;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 1.5rem 6rem; display:flex; gap:4rem; justify-content: flex-start;
+  }
+  .stat { text-align:center; }
+  .stat-num {
+    font-family:'Bebas Neue',sans-serif; font-size:2.5rem; color:var(--accent);
+    display:block; text-shadow: 0 0 15px rgba(0,245,212,0.4);
+  }
+  .stat-label { font-size:0.8rem; color:var(--text2); letter-spacing:2px; text-transform:uppercase; }
+
+  /* FEATURED GAMES */
+  .section { padding: 5rem 6rem; }
+  .section-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:3rem; }
+  .section-title {
+    font-family:'Bebas Neue',sans-serif; font-size:3rem; letter-spacing:3px;
+    position:relative;
+  }
+  .section-title::before {
+    content:''; position:absolute; left:0; bottom:-8px; width:60px; height:3px;
+    background: var(--accent);
+  }
+  .section-link { color: var(--accent); font-size:0.9rem; letter-spacing:2px; text-decoration:none; text-transform:uppercase; font-weight:600; }
+  .section-link:hover { text-shadow: var(--glow); }
+
+  .games-featured-grid {
+    display:grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 300px 200px;
+    gap:1.5rem;
+  }
+  .game-card {
+    position:relative; border-radius:4px; overflow:hidden;
+    background: var(--bg2); cursor:pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+    border: 1px solid transparent;
+  }
+  .game-card:hover { transform:translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.5); border-color: var(--accent); }
+  .game-card.large { grid-row: span 2; }
+  .game-card-bg {
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    background-size:cover; background-position:center;
+    transition: transform 0.5s;
+  }
+  .game-card:hover .game-card-bg { transform: scale(1.05); }
+  .game-card-overlay {
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    background: linear-gradient(to top, rgba(7,11,20,0.95) 0%, rgba(7,11,20,0.2) 60%, transparent 100%);
+  }
+  .game-card-content {
+    position:absolute; bottom:0; left:0; right:0; padding:1.5rem;
+  }
+  .game-genre {
+    font-size:0.7rem; letter-spacing:3px; text-transform:uppercase; color:var(--accent);
+    font-family:'Share Tech Mono',monospace; margin-bottom:0.5rem;
+  }
+  .game-title { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; letter-spacing:2px; }
+  .game-card.large .game-title { font-size:3rem; }
+  .game-meta { display:flex; gap:1rem; margin-top:0.5rem; font-size:0.85rem; color:var(--text2); }
+  .game-rating { color: var(--accent3); }
+  .game-badge {
+    position:absolute; top:1rem; right:1rem;
+    background: var(--accent2); color:#fff;
+    font-size:0.7rem; letter-spacing:2px; text-transform:uppercase; padding:4px 10px;
+    font-weight:700;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+
+  /* ===== GAMES PAGE ===== */
+  .games-filters {
+    display:flex; gap:1rem; margin-bottom:2.5rem; flex-wrap:wrap;
+  }
+  .filter-btn {
+    background: var(--card); border:1px solid var(--border); color:var(--text2);
+    padding:8px 20px; font-family:'Rajdhani',sans-serif; font-weight:600;
+    font-size:0.85rem; letter-spacing:2px; text-transform:uppercase;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent); color: var(--bg); border-color: var(--accent);
+  }
+  .search-bar {
+    background: var(--card); border:1px solid var(--border); color:var(--text);
+    padding:8px 20px; font-family:'Rajdhani',sans-serif; font-size:1rem;
+    width:300px; outline:none;
+  }
+  .search-bar:focus { border-color: var(--accent); }
+  .search-bar::placeholder { color:var(--text2); }
+  .games-grid {
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap:1.5rem;
+  }
+  .game-item {
+    background: var(--bg2); border:1px solid var(--border); border-radius:4px;
+    overflow:hidden; transition: all 0.3s; cursor:pointer;
+  }
+  .game-item:hover { border-color: var(--accent); transform:translateY(-4px); box-shadow: 0 10px 40px rgba(0,245,212,0.1); }
+  .game-item-thumb {
+    height:160px; background-size:cover; background-position:center;
+    position:relative;
+  }
+  .game-item-info { padding:1.2rem; }
+  .game-item-title { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:1px; margin-bottom:0.3rem; }
+  .game-item-meta { display:flex; justify-content:space-between; color:var(--text2); font-size:0.85rem; }
+  .game-item-tags { display:flex; gap:0.5rem; margin-top:0.8rem; flex-wrap:wrap; }
+  .tag {
+    font-size:0.7rem; letter-spacing:1px; text-transform:uppercase;
+    padding:3px 8px; background: rgba(0,245,212,0.1); color:var(--accent);
+    border: 1px solid rgba(0,245,212,0.2);
+  }
+
+  /* ===== GAME DETAIL ===== */
+  #game-detail { display:none; }
+  #game-detail.active { display:block; }
+  .game-detail-hero {
+    height:500px; position:relative; overflow:hidden;
+  }
+  .game-detail-hero-bg {
+    width:100%; height:100%; background-size:cover; background-position:center;
+    filter: brightness(0.4);
+  }
+  .game-detail-hero-content {
+    position:absolute; bottom:0; left:0; right:0; padding:3rem 6rem;
+    background: linear-gradient(to top, var(--bg) 0%, transparent 100%);
+  }
+  .game-detail-genre { font-family:'Share Tech Mono',monospace; font-size:0.8rem; color:var(--accent); letter-spacing:3px; margin-bottom:1rem; }
+  .game-detail-title { font-family:'Bebas Neue',sans-serif; font-size:5rem; letter-spacing:3px; }
+  .game-detail-studio { color:var(--text2); font-size:1.1rem; letter-spacing:2px; }
+  .game-detail-body { display:grid; grid-template-columns:2fr 1fr; gap:3rem; padding:3rem 6rem; }
+  .game-detail-desc { font-size:1.1rem; line-height:1.8; color:var(--text2); margin-bottom:2rem; }
+  .game-score-card {
+    background: var(--bg2); border:1px solid var(--border); padding:2rem; border-radius:4px;
+    display:flex; flex-direction:column; gap:1.5rem; height:fit-content;
+  }
+  .score-big { font-family:'Bebas Neue',sans-serif; font-size:5rem; color:var(--accent); line-height:1; text-shadow: 0 0 30px rgba(0,245,212,0.4); }
+  .score-label { color:var(--text2); font-size:0.85rem; letter-spacing:2px; text-transform:uppercase; }
+  .game-info-row { display:flex; justify-content:space-between; padding:0.8rem 0; border-bottom:1px solid var(--border); font-size:0.95rem; }
+  .game-info-key { color:var(--text2); letter-spacing:1px; }
+  .game-info-val { font-weight:600; }
+
+  /* SPEEDRUN TABLE */
+  .speedrun-section { padding:0 6rem 3rem; }
+  .speedrun-title {
+    font-family:'Bebas Neue',sans-serif; font-size:2.5rem; letter-spacing:3px; margin-bottom:1.5rem;
+    display:flex; align-items:center; gap:1rem;
+  }
+  .speedrun-badge {
+    background: var(--accent3); color:var(--bg); font-size:0.7rem; letter-spacing:2px;
+    padding:4px 12px; text-transform:uppercase; font-family:'Rajdhani',sans-serif; font-weight:700;
+  }
+  .speedrun-table { width:100%; border-collapse:collapse; }
+  .speedrun-table th {
+    text-align:left; padding:0.8rem 1rem; background:var(--bg2);
+    font-size:0.75rem; letter-spacing:3px; text-transform:uppercase; color:var(--text2);
+    border-bottom:1px solid var(--border);
+  }
+  .speedrun-table td { padding:1rem; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.95rem; }
+  .speedrun-table tr:hover td { background:rgba(0,245,212,0.03); }
+  .rank-1 td:first-child { color:var(--accent3); font-family:'Bebas Neue',sans-serif; font-size:1.3rem; }
+  .rank-2 td:first-child { color:#c0c0c0; font-family:'Bebas Neue',sans-serif; font-size:1.3rem; }
+  .rank-3 td:first-child { color:#cd7f32; font-family:'Bebas Neue',sans-serif; font-size:1.3rem; }
+  .time-cell { font-family:'Share Tech Mono',monospace; color:var(--accent); font-size:1.05rem; }
+  .runner-name { font-weight:700; }
+  .cat-badge {
+    background:rgba(247,37,133,0.15); color:var(--accent2); border:1px solid rgba(247,37,133,0.3);
+    font-size:0.7rem; letter-spacing:1px; padding:2px 8px; text-transform:uppercase;
+  }
+  .wr-badge {
+    background:rgba(255,214,10,0.15); color:var(--accent3); border:1px solid rgba(255,214,10,0.3);
+    font-size:0.7rem; letter-spacing:1px; padding:2px 8px; text-transform:uppercase;
+  }
+
+  /* ===== PROFILE PAGE ===== */
+  .profile-container { padding:3rem 6rem; }
+  .profile-tabs { display:flex; gap:0; margin-bottom:3rem; border-bottom:1px solid var(--border); }
+  .profile-tab {
+    background:none; border:none; color:var(--text2);
+    padding:1rem 2rem; font-family:'Rajdhani',sans-serif; font-weight:700;
+    font-size:1rem; letter-spacing:2px; text-transform:uppercase;
+    border-bottom:3px solid transparent; transition:all 0.2s;
+  }
+  .profile-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .profile-tab:hover { color:var(--accent); }
+  .profile-pane { display:none; }
+  .profile-pane.active { display:block; }
+
+  /* SIGN UP / LOGIN FORM */
+  .auth-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:start; }
+  .auth-form { background:var(--bg2); border:1px solid var(--border); padding:3rem; }
+  .auth-title { font-family:'Bebas Neue',sans-serif; font-size:3rem; letter-spacing:3px; margin-bottom:0.5rem; }
+  .auth-sub { color:var(--text2); margin-bottom:2.5rem; font-size:1rem; }
+  .form-group { margin-bottom:1.5rem; }
+  .form-label {
+    display:block; font-size:0.8rem; letter-spacing:2px; text-transform:uppercase;
+    color:var(--text2); margin-bottom:0.5rem; font-weight:600;
+  }
+  .form-input {
+    width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text);
+    padding:12px 16px; font-family:'Rajdhani',sans-serif; font-size:1rem;
+    outline:none; transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color:var(--accent); box-shadow: 0 0 0 3px rgba(0,245,212,0.1); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .btn-submit {
+    width:100%; background:linear-gradient(135deg, var(--accent), #00c6a2);
+    color:var(--bg); border:none; padding:15px;
+    font-family:'Rajdhani',sans-serif; font-weight:700; font-size:1.1rem;
+    letter-spacing:3px; text-transform:uppercase;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-submit:hover { transform:translateY(-2px); box-shadow: 0 8px 25px rgba(0,245,212,0.4); }
+  .form-footer { text-align:center; margin-top:1.5rem; color:var(--text2); font-size:0.95rem; }
+  .form-footer a { color:var(--accent); text-decoration:none; font-weight:700; }
+  .avatar-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+  .avatar-opt {
+    aspect-ratio:1; border:2px solid var(--border); background:var(--bg3);
+    display:flex; align-items:center; justify-content:center; font-size:2rem;
+    cursor:pointer; transition:all 0.2s; border-radius:4px;
+  }
+  .avatar-opt:hover, .avatar-opt.selected { border-color:var(--accent); background:rgba(0,245,212,0.1); }
+  .platform-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0.8rem; margin-bottom:1.5rem; }
+  .platform-btn {
+    background:var(--bg3); border:1px solid var(--border); color:var(--text2);
+    padding:0.6rem; font-family:'Rajdhani',sans-serif; font-size:0.9rem; letter-spacing:1px;
+    transition:all 0.2s; text-align:center;
+  }
+  .platform-btn:hover, .platform-btn.selected { border-color:var(--accent); color:var(--accent); background:rgba(0,245,212,0.05); }
+
+  /* PROFILE CARD (logged in view) */
+  .profile-card {
+    background: linear-gradient(135deg, var(--bg2), var(--bg3));
+    border:1px solid var(--border); padding:2.5rem;
+    display:grid; grid-template-columns: auto 1fr; gap:2rem; align-items:center;
+    margin-bottom:3rem; position:relative; overflow:hidden;
+  }
+  .profile-card::before {
+    content:''; position:absolute; top:-50px; right:-50px;
+    width:300px; height:300px; border-radius:50%;
+    background: radial-gradient(circle, rgba(247,37,133,0.1) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .profile-avatar {
+    width:100px; height:100px; border-radius:50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display:flex; align-items:center; justify-content:center;
+    font-size:3rem; border:3px solid var(--accent);
+    box-shadow: 0 0 30px rgba(0,245,212,0.3);
+  }
+  .profile-username { font-family:'Bebas Neue',sans-serif; font-size:2.5rem; letter-spacing:2px; }
+  .profile-handle { color:var(--accent); font-family:'Share Tech Mono',monospace; font-size:0.9rem; }
+  .profile-level {
+    display:inline-block; background:linear-gradient(135deg, var(--accent3), #ff9500);
+    color:var(--bg); font-weight:700; font-size:0.8rem; letter-spacing:2px;
+    padding:3px 12px; margin-top:0.5rem; text-transform:uppercase;
+  }
+  .profile-stats { display:flex; gap:3rem; margin-top:1.5rem; }
+  .p-stat-num { font-family:'Bebas Neue',sans-serif; font-size:2rem; color:var(--accent); display:block; }
+  .p-stat-label { font-size:0.75rem; color:var(--text2); letter-spacing:2px; text-transform:uppercase; }
+  .profile-progress { margin-top:1rem; }
+  .progress-label { display:flex; justify-content:space-between; font-size:0.85rem; color:var(--text2); margin-bottom:0.5rem; }
+  .progress-bar { height:6px; background:var(--bg3); border-radius:3px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(90deg, var(--accent), #00c6a2); border-radius:3px; transition:width 1s ease; }
+
+  /* GAME COLLECTION */
+  .collection-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); gap:1.2rem; }
+  .collection-item {
+    background:var(--bg2); border:1px solid var(--border); border-radius:4px;
+    overflow:hidden; text-align:center; padding-bottom:1rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .collection-item:hover { border-color:var(--accent); transform:scale(1.03); }
+  .collection-thumb { height:120px; background-size:cover; background-position:center; margin-bottom:0.8rem; }
+  .collection-title { font-size:0.9rem; font-weight:700; padding:0 0.5rem; margin-bottom:0.3rem; }
+  .collection-playtime { font-size:0.75rem; color:var(--text2); font-family:'Share Tech Mono',monospace; }
+  .completion-bar { height:3px; background:var(--bg3); margin:0.5rem 0.8rem 0; border-radius:2px; overflow:hidden; }
+  .completion-fill { height:100%; background:var(--accent); }
+
+  /* RECOMMENDATIONS */
+  .recs-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:1.5rem; }
+  .rec-card {
+    background:var(--bg2); border:1px solid var(--border); padding:1.5rem;
+    display:grid; grid-template-columns:80px 1fr; gap:1.2rem; align-items:start;
+    transition: border-color 0.2s; cursor:pointer;
+  }
+  .rec-card:hover { border-color:var(--accent); }
+  .rec-thumb { width:80px; height:80px; border-radius:4px; background-size:cover; background-position:center; }
+  .rec-title { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:1px; }
+  .rec-reason { font-size:0.85rem; color:var(--text2); line-height:1.5; margin-top:0.3rem; }
+  .rec-match { color:var(--accent); font-family:'Share Tech Mono',monospace; font-size:0.8rem; margin-top:0.5rem; }
+
+  /* ANIMATIONS */
+  @keyframes fadeSlideUp {
+    from { opacity:0; transform:translateY(30px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; }
+    50% { opacity:0.5; }
+  }
+  .live-dot {
+    width:8px; height:8px; border-radius:50%; background:var(--accent2);
+    display:inline-block; margin-right:6px;
+    animation: pulse 1.5s ease infinite;
+  }
+
+  /* NOTIFICATION */
+  .notification {
+    position:fixed; bottom:2rem; right:2rem; z-index:9000;
+    background:var(--bg2); border:1px solid var(--accent); color:var(--text);
+    padding:1rem 1.5rem; font-size:0.95rem;
+    transform:translateX(200%); transition:transform 0.4s;
+    max-width:350px;
+  }
+  .notification.show { transform:translateX(0); }
+  .notification-title { color:var(--accent); font-weight:700; font-family:'Bebas Neue',sans-serif; font-size:1.2rem; letter-spacing:2px; margin-bottom:0.3rem; }
+
+  /* MOBILE */
+  .hamburger { display:none; flex-direction:column; gap:5px; padding:5px; }
+  .hamburger span { width:22px; height:2px; background:var(--text); display:block; transition:all 0.3s; }
+  @media(max-width:900px) {
+    .hero { padding:0 2rem; }
+    .section { padding:3rem 2rem; }
+    .stats-bar { padding:1.5rem 2rem; gap:2rem; flex-wrap:wrap; }
+    .games-featured-grid { grid-template-columns:1fr; grid-template-rows:auto; }
+    .game-card.large { grid-row:auto; }
+    .nav-links { display:none; }
+    .hamburger { display:flex; }
+    .game-detail-body { grid-template-columns:1fr; }
+    .game-detail-hero-content { padding:2rem; }
+    .speedrun-section { padding:0 2rem 3rem; }
+    .profile-container { padding:2rem; }
+    .auth-grid { grid-template-columns:1fr; }
+    .profile-card { grid-template-columns:1fr; text-align:center; }
+    .profile-stats { justify-content:center; }
+    .games-filters { flex-direction:column; }
+    .search-bar { width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo">GAME<span>VERSE</span></div>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="showPage('home',this)">Inicio</a></li>
+    <li><a href="#" onclick="showPage('games',this)">Juegos</a></li>
+    <li><a href="#" onclick="showPage('recommendations',this)">Descubrir</a></li>
+    <li><a href="#" onclick="showPage('speedruns',this)">Speedruns</a></li>
+    <li><a href="#" onclick="showPage('profile',this)">Perfil</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-profile" onclick="showPage('profile'); setProfileTab('login')">
+      ⚡ Crear Cuenta
+    </button>
+    <button class="hamburger" onclick="toggleMobileMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ===================== HOME PAGE ===================== -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <p class="hero-tag">▶ BIENVENIDO A TU HUB GAMER</p>
+      <h1 class="hero-title">
+        <span>DESCUBRE.</span><br>
+        <span class="line2">JUEGA.</span><br>
+        <span class="line3">CONQUISTA.</span>
+      </h1>
+      <p class="hero-sub">Encuentra información, récords de speedrun, recomendaciones personalizadas y conecta con la comunidad gamer.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('games')">EXPLORAR JUEGOS</button>
+        <button class="btn-secondary" onclick="showPage('profile'); setProfileTab('register')">CREAR PERFIL</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stat"><span class="stat-num" id="counter1">0</span><span class="stat-label">Juegos Catalogados</span></div>
+    <div class="stat"><span class="stat-num" id="counter2">0</span><span class="stat-label">Récords de Speedrun</span></div>
+    <div class="stat"><span class="stat-num" id="counter3">0</span><span class="stat-label">Usuarios Activos</span></div>
+    <div class="stat"><span class="stat-num" id="counter4">0</span><span class="stat-label">Categorías</span></div>
+  </div>
+
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">JUEGOS DESTACADOS</h2>
+      <a href="#" class="section-link" onclick="showPage('games')">VER TODOS →</a>
+    </div>
+    <div class="games-featured-grid">
+      <div class="game-card large" onclick="openGameDetail('elden')">
+        <div class="game-card-bg" style="background-image:linear-gradient(135deg,#1a0a2e,#2d1b4e,#0a1628,#0d2137); background-image: radial-gradient(ellipse at top right, #2d1b4e, #0a1628), url('');">
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:6rem;opacity:0.15;">⚔️</div>
+        </div>
+        <div class="game-card-overlay"></div>
+        <div class="game-badge">GOTY 2022</div>
+        <div class="game-card-content">
+          <div class="game-genre">ACTION RPG / SOULSLIKE</div>
+          <div class="game-title">ELDEN RING</div>
+          <div class="game-meta">
+            <span class="game-rating">★ 9.6</span>
+            <span>2022</span>
+            <span>FromSoftware</span>
+          </div>
+        </div>
+      </div>
+      <div class="game-card" onclick="openGameDetail('zelda')">
+        <div class="game-card-bg" style="background:radial-gradient(ellipse at center, #1e4d2b, #0a1f12); position:relative;">
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:3rem;opacity:0.2;">🌿</div>
+        </div>
+        <div class="game-card-overlay"></div>
+        <div class="game-card-content">
+          <div class="game-genre">AVENTURA / OPEN WORLD</div>
+          <div class="game-title">ZELDA: TEARS</div>
+          <div class="game-meta"><span class="game-rating">★ 9.8</span><span>2023</span></div>
+        </div>
+      </div>
+      <div class="game-card" onclick="openGameDetail('hollow')">
+        <div class="game-card-bg" style="background:radial-gradient(ellipse at center, #0d0d1e, #1a1a3e); position:relative;">
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:3rem;opacity:0.2;">🦋</div>
+        </div>
+        <div class="game-card-overlay"></div>
+        <div class="game-badge" style="background:var(--accent);color:var(--bg);">INDIE GEM</div>
+        <div class="game-card-content">
+          <div class="game-genre">METROIDVANIA</div>
+          <div class="game-title">HOLLOW KNIGHT</div>
+          <div class="game-meta"><span class="game-rating">★ 9.4</span><span>2017</span></div>
+        </div>
+      </div>
+      <div class="game-card" onclick="openGameDetail('dead')">
+        <div class="game-card-bg" style="background:radial-gradient(ellipse at center, #2d0a0a, #1a0808); position:relative;">
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:3rem;opacity:0.2;">🌀</div>
+        </div>
+        <div class="game-card-overlay"></div>
+        <div class="game-card-content">
+          <div class="game-genre">ROGUELITE</div>
+          <div class="game-title">DEAD CELLS</div>
+          <div class="game-meta"><span class="game-rating">★ 9.0</span><span>2018</span></div>
+        </div>
+      </div>
+      <div class="game-card" onclick="openGameDetail('hades')">
+        <div class="game-card-bg" style="background:radial-gradient(ellipse at center, #3d0a1a, #200510); position:relative;">
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:3rem;opacity:0.2;">🔱</div>
+        </div>
+        <div class="game-card-overlay"></div>
+        <div class="game-card-content">
+          <div class="game-genre">ROGUELITE / ACCIÓN</div>
+          <div class="game-title">HADES</div>
+          <div class="game-meta"><span class="game-rating">★ 9.5</span><span>2020</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--bg2); border-top:1px solid var(--border);">
+    <div class="section-header">
+      <h2 class="section-title">SPEEDRUNS EN TENDENCIA</h2>
+      <a href="#" class="section-link" onclick="showPage('speedruns')">VER TODOS →</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.2rem;">
+      <div class="rec-card" onclick="openGameDetail('elden');setTimeout(()=>scrollToSpeedrun(),300)">
+        <div class="rec-thumb" style="background:radial-gradient(ellipse,#2d1b4e,#0a1628);display:flex;align-items:center;justify-content:center;font-size:2rem;">⚔️</div>
+        <div>
+          <div class="rec-title">ELDEN RING</div>
+          <div class="rec-reason">Any% WR: <span style="color:var(--accent);font-family:'Share Tech Mono',monospace;">21:52</span></div>
+          <div style="display:flex;gap:0.5rem;margin-top:0.5rem;"><span class="wr-badge">WR</span><span class="cat-badge">Any%</span></div>
+        </div>
+      </div>
+      <div class="rec-card" onclick="openGameDetail('zelda');setTimeout(()=>scrollToSpeedrun(),300)">
+        <div class="rec-thumb" style="background:radial-gradient(ellipse,#1e4d2b,#0a1f12);display:flex;align-items:center;justify-content:center;font-size:2rem;">🌿</div>
+        <div>
+          <div class="rec-title">ZELDA: TOTK</div>
+          <div class="rec-reason">Any% WR: <span style="color:var(--accent);font-family:'Share Tech Mono',monospace;">1:34:20</span></div>
+          <div style="display:flex;gap:0.5rem;margin-top:0.5rem;"><span class="wr-badge">WR</span><span class="cat-badge">Any%</span></div>
+        </div>
+      </div>
+      <div class="rec-card" onclick="openGameDetail('hades');setTimeout(()=>scrollToSpeedrun(),300)">
+        <div class="rec-thumb" style="background:radial-gradient(ellipse,#3d0a1a,#200510);display:flex;align-items:center;justify-content:center;font-size:2rem;">🔱</div>
+        <div>
+          <div class="rec-title">HADES</div>
+          <div class="rec-reason">Any% WR: <span style="color:var(--accent);font-family:'Share Tech Mono',monospace;">5:42</span></div>
+          <div style="display:flex;gap:0.5rem;margin-top:0.5rem;"><span class="wr-badge">WR</span><span class="cat-badge">Any%</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== GAMES PAGE ===================== -->
+<div id="page-games" class="page">
+  <section class="section">
+    <h1 style="font-family:'Bebas Neue',sans-serif;font-size:3.5rem;letter-spacing:3px;margin-bottom:0.5rem;">CATÁLOGO DE JUEGOS</h1>
+    <p style="color:var(--text2);margin-bottom:2.5rem;">Explora nuestra colección de más de 100 títulos catalogados con imágenes, speedruns y reseñas</p>
+    <div class="games-filters">
+      <input type="text" class="search-bar" placeholder="🔍 Buscar juego..." id="search-input" oninput="filterGames()">
+      <button class="filter-btn active" onclick="filterByGenre(this,'all')">Todos</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'rpg')">RPG</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'action')">Acción</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'indie')">Indie</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'roguelite')">Roguelite</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'adventure')">Aventura</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'metroidvania')">Metroidvania</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'horror')">Horror</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'strategy')">Estrategia</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'platforms')">Plataformas</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'fps')">FPS</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'fighting')">Lucha</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'racing')">Carreras</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'simulation')">Simulación</button>
+      <button class="filter-btn" onclick="filterByGenre(this,'sports')">Deportes</button>
+    </div>
+    <div class="games-grid" id="games-grid"></div>
+  </section>
+</div>
+
+<!-- ===================== GAME DETAIL ===================== -->
+<div id="page-game-detail" class="page">
+  <div id="game-detail-content"></div>
+</div>
+
+<!-- ===================== RECOMMENDATIONS PAGE ===================== -->
+<div id="page-recommendations" class="page">
+  <section class="section">
+    <h1 style="font-family:'Bebas Neue',sans-serif;font-size:3.5rem;letter-spacing:3px;margin-bottom:0.5rem;">DESCUBRIR JUEGOS</h1>
+    <p style="color:var(--text2);margin-bottom:1rem;">Recomendaciones basadas en los juegos más populares y mejor valorados</p>
+    <div style="display:flex;gap:1rem;margin-bottom:3rem;flex-wrap:wrap;">
+      <button class="filter-btn active" onclick="showRecSection(this,'all')">Para Ti</button>
+      <button class="filter-btn" onclick="showRecSection(this,'trending')">Tendencias</button>
+      <button class="filter-btn" onclick="showRecSection(this,'hidden')">Joyas Ocultas</button>
+      <button class="filter-btn" onclick="showRecSection(this,'classic')">Clásicos</button>
+    </div>
+
+    <div id="recs-all">
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;margin-bottom:1.5rem;color:var(--accent);">▶ RECOMENDADOS PARA TI</h2>
+      <div class="recs-grid" id="recs-grid"></div>
+    </div>
+    <div id="recs-trending" style="display:none;">
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;margin-bottom:1.5rem;color:var(--accent2);">▶ EN TENDENCIA AHORA</h2>
+      <div class="recs-grid" id="recs-trending-grid"></div>
+    </div>
+    <div id="recs-hidden" style="display:none;">
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;margin-bottom:1.5rem;color:var(--accent3);">▶ JOYAS OCULTAS</h2>
+      <div class="recs-grid" id="recs-hidden-grid"></div>
+    </div>
+    <div id="recs-classic" style="display:none;">
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;margin-bottom:1.5rem;color:var(--text);">▶ CLÁSICOS IMPRESCINDIBLES</h2>
+      <div class="recs-grid" id="recs-classic-grid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== SPEEDRUNS PAGE ===================== -->
+<div id="page-speedruns" class="page">
+  <section class="section">
+    <h1 style="font-family:'Bebas Neue',sans-serif;font-size:3.5rem;letter-spacing:3px;margin-bottom:0.5rem;">RÉCORDS DE SPEEDRUN</h1>
+    <p style="color:var(--text2);margin-bottom:2.5rem;"><span class="live-dot"></span>Actualizados en tiempo real desde la comunidad</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;margin-bottom:3rem;">
+      <div style="background:var(--bg2);border:1px solid var(--border);padding:1.5rem;">
+        <div style="font-size:0.7rem;letter-spacing:3px;color:var(--text2);text-transform:uppercase;margin-bottom:0.5rem;">Record absoluto</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;">CELESTE — 26:03</div>
+        <div style="color:var(--text2);font-size:0.9rem;">Any% por <span style="color:var(--accent)">TGH</span></div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);padding:1.5rem;">
+        <div style="font-size:0.7rem;letter-spacing:3px;color:var(--text2);text-transform:uppercase;margin-bottom:0.5rem;">Más popular esta semana</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;">HADES — Any%</div>
+        <div style="color:var(--text2);font-size:0.9rem;"><span style="color:var(--accent2)">+2,341</span> runners activos</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);padding:1.5rem;">
+        <div style="font-size:0.7rem;letter-spacing:3px;color:var(--text2);text-transform:uppercase;margin-bottom:0.5rem;">Nuevo WR esta semana</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;">ELDEN RING — 21:52</div>
+        <div style="color:var(--text2);font-size:0.9rem;">Mejorado por <span style="color:var(--accent)">LilAggy</span></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:2rem;display:flex;gap:1rem;flex-wrap:wrap;">
+      <button class="filter-btn active" onclick="filterSR(this,'all')">Todos</button>
+      <button class="filter-btn" onclick="filterSR(this,'elden')">Elden Ring</button>
+      <button class="filter-btn" onclick="filterSR(this,'zelda')">Zelda: TOTK</button>
+      <button class="filter-btn" onclick="filterSR(this,'hollow')">Hollow Knight</button>
+      <button class="filter-btn" onclick="filterSR(this,'celeste')">Celeste</button>
+      <button class="filter-btn" onclick="filterSR(this,'hades')">Hades</button>
+      <button class="filter-btn" onclick="filterSR(this,'bloodborne')">Bloodborne</button>
+      <button class="filter-btn" onclick="filterSR(this,'sekiro')">Sekiro</button>
+      <button class="filter-btn" onclick="filterSR(this,'re4r')">RE4 Remake</button>
+      <button class="filter-btn" onclick="filterSR(this,'minecraft')">Minecraft</button>
+      <button class="filter-btn" onclick="filterSR(this,'mario')">Mario Odyssey</button>
+      <button class="filter-btn" onclick="filterSR(this,'doom2016')">DOOM 2016</button>
+      <button class="filter-btn" onclick="filterSR(this,'titanfall2')">Titanfall 2</button>
+    </div>
+    <div style="overflow-x:auto;">
+    <table class="speedrun-table" id="sr-table">
+      <thead><tr>
+        <th>#</th><th>JUEGO</th><th>CATEGORÍA</th><th>RUNNER</th><th>TIEMPO</th><th>PLATAFORMA</th><th>FECHA</th>
+      </tr></thead>
+      <tbody id="sr-tbody"></tbody>
+    </table>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== PROFILE PAGE ===================== -->
+<div id="page-profile" class="page">
+  <div class="profile-container">
+    <div class="profile-tabs">
+      <button class="profile-tab active" onclick="setProfileTab('login')">Iniciar Sesión</button>
+      <button class="profile-tab" onclick="setProfileTab('register')">Crear Cuenta</button>
+      <button class="profile-tab" id="tab-myprofile" onclick="setProfileTab('myprofile')" style="display:none;">Mi Perfil</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="profile-pane active" id="pane-login">
+      <div class="auth-grid">
+        <div class="auth-form">
+          <div class="auth-title">BIENVENIDO DE VUELTA</div>
+          <div class="auth-sub">Accede a tu perfil gamer y continúa tu aventura</div>
+          <div class="form-group">
+            <label class="form-label">Usuario o Email</label>
+            <input type="text" class="form-input" id="login-user" placeholder="speedrunner_pro">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <input type="password" class="form-input" id="login-pass" placeholder="••••••••">
+          </div>
+          <button class="btn-submit" onclick="doLogin()">INICIAR SESIÓN</button>
+          <div class="form-footer">¿No tienes cuenta? <a href="#" onclick="setProfileTab('register')">Regístrate aquí</a></div>
+        </div>
+        <div style="padding:2rem 0;">
+          <h3 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;margin-bottom:1rem;">¿QUÉ OBTIENES?</h3>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:1rem;">
+            <li style="display:flex;align-items:center;gap:1rem;color:var(--text2);">
+              <span style="color:var(--accent);font-size:1.2rem;">✦</span> Perfil personalizado con tu historial gamer
+            </li>
+            <li style="display:flex;align-items:center;gap:1rem;color:var(--text2);">
+              <span style="color:var(--accent);font-size:1.2rem;">✦</span> Registra tus speedruns y compite globalmente
+            </li>
+            <li style="display:flex;align-items:center;gap:1rem;color:var(--text2);">
+              <span style="color:var(--accent);font-size:1.2rem;">✦</span> Recomendaciones personalizadas
+            </li>
+            <li style="display:flex;align-items:center;gap:1rem;color:var(--text2);">
+              <span style="color:var(--accent);font-size:1.2rem;">✦</span> Lista de juegos y progreso guardado
+            </li>
+            <li style="display:flex;align-items:center;gap:1rem;color:var(--text2);">
+              <span style="color:var(--accent);font-size:1.2rem;">✦</span> Acceso a estadísticas exclusivas
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="profile-pane" id="pane-register">
+      <div class="auth-grid">
+        <div class="auth-form">
+          <div class="auth-title">CREA TU PERFIL</div>
+          <div class="auth-sub">Únete a la comunidad y empieza tu aventura</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nombre</label>
+              <input type="text" class="form-input" id="reg-name" placeholder="Tu nombre">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Apellido</label>
+              <input type="text" class="form-input" id="reg-lastname" placeholder="Apellido">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nombre de usuario</label>
+            <input type="text" class="form-input" id="reg-user" placeholder="speedrunner_epic">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" id="reg-email" placeholder="gamer@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <input type="password" class="form-input" id="reg-pass" placeholder="Mínimo 8 caracteres">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Elige tu Avatar</label>
+            <div class="avatar-grid">
+              <div class="avatar-opt selected" onclick="selectAvatar(this)">🎮</div>
+              <div class="avatar-opt" onclick="selectAvatar(this)">⚔️</div>
+              <div class="avatar-opt" onclick="selectAvatar(this)">🏆</div>
+              <div class="avatar-opt" onclick="selectAvatar(this)">🔮</div>
+              <div class="avatar-opt" onclick="selectAvatar(this)">🦊</div>
+              <div class="avatar-opt" onclick="selectAvatar(this)">🐉</div>
+              <div class="avatar-opt" onclick="selectAvatar(this)">🌙</div>
+              <div class="avatar-opt" onclick="selectAvatar(this)">⚡</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Plataformas favoritas</label>
+            <div class="platform-grid">
+              <button class="platform-btn" onclick="togglePlatform(this)">PlayStation</button>
+              <button class="platform-btn" onclick="togglePlatform(this)">Xbox</button>
+              <button class="platform-btn" onclick="togglePlatform(this)">Nintendo</button>
+              <button class="platform-btn" onclick="togglePlatform(this)">PC / Steam</button>
+              <button class="platform-btn" onclick="togglePlatform(this)">Mobile</button>
+              <button class="platform-btn" onclick="togglePlatform(this)">Retro</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Géneros favoritos</label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button class="filter-btn" onclick="this.classList.toggle('active')" style="font-size:0.75rem;padding:6px 14px;">RPG</button>
+              <button class="filter-btn" onclick="this.classList.toggle('active')" style="font-size:0.75rem;padding:6px 14px;">Acción</button>
+              <button class="filter-btn" onclick="this.classList.toggle('active')" style="font-size:0.75rem;padding:6px 14px;">Indie</button>
+              <button class="filter-btn" onclick="this.classList.toggle('active')" style="font-size:0.75rem;padding:6px 14px;">Roguelite</button>
+              <button class="filter-btn" onclick="this.classList.toggle('active')" style="font-size:0.75rem;padding:6px 14px;">Aventura</button>
+              <button class="filter-btn" onclick="this.classList.toggle('active')" style="font-size:0.75rem;padding:6px 14px;">Estrategia</button>
+              <button class="filter-btn" onclick="this.classList.toggle('active')" style="font-size:0.75rem;padding:6px 14px;">Horror</button>
+            </div>
+          </div>
+          <button class="btn-submit" onclick="doRegister()">CREAR CUENTA GRATIS</button>
+          <div class="form-footer">¿Ya tienes cuenta? <a href="#" onclick="setProfileTab('login')">Inicia sesión</a></div>
+        </div>
+        <div style="padding:2rem 0;">
+          <div style="background:var(--bg2);border:1px solid var(--border);padding:2rem;margin-bottom:1.5rem;">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;color:var(--accent);margin-bottom:1rem;">NIVELES DE JUGADOR</div>
+            <div style="display:flex;flex-direction:column;gap:0.8rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:var(--text2);">🥉 Novice Gamer</span><span style="font-family:'Share Tech Mono',monospace;color:var(--accent3);">0 – 100 pts</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:var(--text2);">🥈 Gamer Pro</span><span style="font-family:'Share Tech Mono',monospace;color:var(--accent3);">101 – 500 pts</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:var(--text2);">🥇 Legend Runner</span><span style="font-family:'Share Tech Mono',monospace;color:var(--accent3);">501 – 2000 pts</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:var(--accent);">⚡ World Record Holder</span><span style="font-family:'Share Tech Mono',monospace;color:var(--accent3);">2001+ pts</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY PROFILE (logged in) -->
+    <div class="profile-pane" id="pane-myprofile">
+      <div class="profile-card">
+        <div class="profile-avatar" id="user-avatar">🎮</div>
+        <div>
+          <div class="profile-username" id="user-username">GAMER_PRO</div>
+          <div class="profile-handle" id="user-handle">@gamer_pro</div>
+          <span class="profile-level">🥈 Gamer Pro</span>
+          <div class="profile-stats">
+            <div class="p-stat"><span class="p-stat-num">47</span><span class="p-stat-label">Juegos</span></div>
+            <div class="p-stat"><span class="p-stat-num">1,240</span><span class="p-stat-label">Horas</span></div>
+            <div class="p-stat"><span class="p-stat-num">12</span><span class="p-stat-label">Speedruns</span></div>
+            <div class="p-stat"><span class="p-stat-num">285</span><span class="p-stat-label">Puntos</span></div>
+          </div>
+          <div class="profile-progress">
+            <div class="progress-label"><span>XP hacia Legend Runner</span><span>285 / 501</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:57%"></div></div>
+          </div>
+        </div>
+      </div>
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;margin-bottom:1.5rem;">MI COLECCIÓN</h3>
+      <div class="collection-grid" id="user-collection"></div>
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;margin:2.5rem 0 1.5rem;">MIS SPEEDRUNS</h3>
+      <div style="overflow-x:auto;">
+        <table class="speedrun-table">
+          <thead><tr><th>#</th><th>JUEGO</th><th>CATEGORÍA</th><th>MI TIEMPO</th><th>RANKING</th><th>ESTADO</th></tr></thead>
+          <tbody>
+            <tr><td style="color:var(--accent3);font-family:'Bebas Neue',sans-serif;font-size:1.3rem;">1</td><td>Hollow Knight</td><td><span class="cat-badge">Any%</span></td><td class="time-cell">1:12:44</td><td>#247 Global</td><td style="color:#4ade80;">✓ Verificado</td></tr>
+            <tr><td>2</td><td>Hades</td><td><span class="cat-badge">Any%</span></td><td class="time-cell">8:23</td><td>#891 Global</td><td style="color:#4ade80;">✓ Verificado</td></tr>
+            <tr><td>3</td><td>Dead Cells</td><td><span class="cat-badge">Any%</span></td><td class="time-cell">16:51</td><td>#156 Global</td><td style="color:var(--accent3);">⏳ Pendiente</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:2rem;text-align:right;">
+        <button class="btn-secondary" onclick="doLogout()">CERRAR SESIÓN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notification" id="notification">
+  <div class="notification-title" id="notif-title">¡BIENVENIDO!</div>
+  <div id="notif-body">Cuenta creada con éxito.</div>
+</div>
+
+<script>
+// ===== DATA =====
+const games = [
+  // ── RPG / SOULSLIKE ──
+  { id:'elden', title:'Elden Ring', genre:'rpg', genreLabel:'Action RPG', year:2022, rating:9.6, studio:'FromSoftware', platform:'PS5/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4jni.jpg', desc:'Un vasto RPG de acción ambientado en Las Tierras Intermedias, creado por Hidetaka Miyazaki y George R.R. Martin. Explora un reino abierto lleno de misterio, peligro y desafíos legendarios.', color:'radial-gradient(ellipse,#2d1b4e,#0a1628)', emoji:'⚔️', tags:['soulslike','open world','rpg','hard'], badge:'GOTY 2022', speedruns:[{rank:1,runner:'LilAggy',time:'21:52',cat:'Any%',platform:'PC',date:'2024-01-15',wr:true},{rank:2,runner:'Distortion2',time:'22:08',cat:'Any%',platform:'PC',date:'2024-01-10',wr:false},{rank:3,runner:'Einbroch',time:'22:31',cat:'Any%',platform:'PC',date:'2024-01-08',wr:false},{rank:1,runner:'SoulsSpeedrun',time:'1:45:32',cat:'All Bosses',platform:'PC',date:'2024-01-12',wr:true}]},
+  { id:'darksouls3', title:'Dark Souls III', genre:'rpg', genreLabel:'Action RPG', year:2016, rating:9.2, studio:'FromSoftware', platform:'PS4/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1vcx.jpg', desc:'El capítulo final de la saga Dark Souls. Enfrenta a los Señores de la Ceniza en un mundo oscuro con el combate más refinado de la trilogía.', color:'radial-gradient(ellipse,#1a0a00,#2d1500)', emoji:'🔥', tags:['soulslike','rpg','hard','oscuro'], badge:'', speedruns:[{rank:1,runner:'catalyst',time:'33:25',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true},{rank:2,runner:'Regole',time:'33:38',cat:'Any%',platform:'PC',date:'2024-01-08',wr:false},{rank:3,runner:'lonesomeboy',time:'33:55',cat:'Any%',platform:'PC',date:'2024-01-05',wr:false}]},
+  { id:'darksouls1', title:'Dark Souls Remastered', genre:'rpg', genreLabel:'Action RPG', year:2018, rating:9.4, studio:'FromSoftware', platform:'PS4/Xbox/PC/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1wcv.jpg', desc:'El clásico que redefinió los juegos difíciles. Lordran es un mundo interconectado de diseño perfecto donde cada zona lleva a otra de forma orgánica.', color:'radial-gradient(ellipse,#0a0500,#150a00)', emoji:'🌑', tags:['soulslike','rpg','clásico','difícil'], badge:'FUNDADOR DEL GÉNERO', speedruns:[{rank:1,runner:'catalystz',time:'32:02',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true},{rank:2,runner:'Regole',time:'32:18',cat:'Any%',platform:'PC',date:'2024-01-10',wr:false}]},
+  { id:'bloodborne', title:'Bloodborne', genre:'rpg', genreLabel:'Action RPG', year:2015, rating:9.5, studio:'FromSoftware', platform:'PlayStation 4', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1rba.jpg', desc:'Explora las calles gótico-victorianas de Yharnam, una ciudad plagada de una extraña enfermedad sanguínea. Combate agresivo y atmósfera lovecraftiana incomparable.', color:'radial-gradient(ellipse,#1e0005,#3d0010)', emoji:'🩸', tags:['soulslike','rpg','horror','ps4'], badge:'EXCLUSIVO PS', speedruns:[{rank:1,runner:'Harzipan',time:'20:47',cat:'Any%',platform:'PS4',date:'2024-01-18',wr:true},{rank:2,runner:'yarramarduk',time:'20:55',cat:'Any%',platform:'PS4',date:'2024-01-15',wr:false},{rank:3,runner:'Ahady',time:'21:12',cat:'Any%',platform:'PS4',date:'2024-01-10',wr:false}]},
+  { id:'sekiro', title:'Sekiro: Shadows Die Twice', genre:'rpg', genreLabel:'Action RPG', year:2019, rating:9.4, studio:'FromSoftware', platform:'PS4/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1rcx.jpg', desc:'Encarna al shinobi de Un Brazo en el Japón feudal del siglo XVI. Sistema de combate basado en posturas y parrys que exige precisión absoluta.', color:'radial-gradient(ellipse,#1a0000,#2d0505)', emoji:'🗡️', tags:['soulslike','ninjas','hard','japón'], badge:'GOTY 2019', speedruns:[{rank:1,runner:'Tob3000',time:'20:01',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true},{rank:2,runner:'CouchJockey',time:'20:18',cat:'Any%',platform:'PC',date:'2024-01-09',wr:false},{rank:3,runner:'Garrof',time:'20:34',cat:'Any%',platform:'PC',date:'2024-01-06',wr:false}]},
+  { id:'witcher3', title:'The Witcher 3: Wild Hunt', genre:'rpg', genreLabel:'RPG Open World', year:2015, rating:9.8, studio:'CD Projekt Red', platform:'PS4/Xbox/PC/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1wyy.jpg', desc:'Geralt de Rivia busca a su hija adoptiva en un enorme mundo abierto lleno de decisiones morales, monstruos únicos y una narrativa magistral.', color:'radial-gradient(ellipse,#0a1a05,#1a3010)', emoji:'🐺', tags:['rpg','open world','narrativa','elecciones'], badge:'LEGENDARIO', speedruns:[{rank:1,runner:'Milanin',time:'25:20',cat:'Any%',platform:'PC',date:'2024-01-14',wr:true},{rank:2,runner:'teoz007',time:'25:45',cat:'Any%',platform:'PC',date:'2024-01-11',wr:false}]},
+  { id:'baldursgate3', title:"Baldur's Gate 3", genre:'rpg', genreLabel:'RPG por Turnos', year:2023, rating:9.7, studio:'Larian Studios', platform:'PC/PS5/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co6li5.jpg', desc:'El RPG por turnos definitivo basado en D&D. Decisiones con consecuencias épicas en una aventura que se adapta completamente a tus elecciones.', color:'radial-gradient(ellipse,#0a0a2d,#150a3d)', emoji:'🎲', tags:['rpg','turnos','d&d','narrativa'], badge:'GOTY 2023', speedruns:[{rank:1,runner:'Iced',time:'3:54',cat:'Any% Glitched',platform:'PC',date:'2024-01-22',wr:true},{rank:2,runner:'VampireGaming',time:'4:10',cat:'Any% Glitched',platform:'PC',date:'2024-01-20',wr:false}]},
+  { id:'persona5', title:'Persona 5 Royal', genre:'rpg', genreLabel:'JRPG', year:2019, rating:9.6, studio:'Atlus', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1pfv.jpg', desc:'Lidera a los Ladrones Fantasma robando corazones en el Metaverso. Estilo visual único, narrativa magistral y la mejor banda sonora del género.', color:'radial-gradient(ellipse,#1a0005,#2d0008)', emoji:'🃏', tags:['jrpg','narrativa','social','estilo'], badge:'', speedruns:[{rank:1,runner:'Satoshi_',time:'2:47:22',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true},{rank:2,runner:'KomorebiRunner',time:'2:49:15',cat:'Any%',platform:'PC',date:'2024-01-10',wr:false}]},
+  { id:'cyberpunk', title:'Cyberpunk 2077', genre:'rpg', genreLabel:'RPG / Acción', year:2020, rating:8.8, studio:'CD Projekt Red', platform:'PC/PS5/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4hk9.jpg', desc:'Explora Night City como V, un mercenario que busca inmortalidad. Mundo abierto denso repleto de historias y el carisma de Keanu Reeves.', color:'radial-gradient(ellipse,#001a1a,#002d1a)', emoji:'🌃', tags:['rpg','futurista','open world','acción'], badge:'', speedruns:[{rank:1,runner:'Helo',time:'6:02',cat:'Any%',platform:'PC',date:'2024-01-18',wr:true},{rank:2,runner:'NightCityRunner',time:'6:15',cat:'Any%',platform:'PC',date:'2024-01-15',wr:false}]},
+  { id:'ff7rebirth', title:'Final Fantasy VII Rebirth', genre:'rpg', genreLabel:'JRPG', year:2024, rating:9.3, studio:'Square Enix', platform:'PlayStation 5', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co8brs.jpg', desc:'La segunda parte de la trilogía remake de FF7. Cloud y sus aliados exploran un mundo abierto con personajes icónicos y el sistema de combate más refinado de la saga.', color:'radial-gradient(ellipse,#0a1a2d,#051020)', emoji:'⚡', tags:['jrpg','ps5','narrativa','remake'], badge:'', speedruns:[{rank:1,runner:'CloudSR',time:'5:42:10',cat:'Any%',platform:'PS5',date:'2024-03-25',wr:true}]},
+  { id:'finalfantasy16', title:'Final Fantasy XVI', genre:'rpg', genreLabel:'JRPG / Acción', year:2023, rating:8.9, studio:'Square Enix', platform:'PS5/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co6qnf.jpg', desc:'Clive Rosfield lucha en un mundo controlado por poderosos Eikons. El Final Fantasy más oscuro y orientado a la acción con batallas de titanes espectaculares.', color:'radial-gradient(ellipse,#0a0510,#050208)', emoji:'🔥', tags:['jrpg','acción','ps5','épico'], badge:'', speedruns:[{rank:1,runner:'FF16Runner',time:'6:12:44',cat:'Any%',platform:'PS5',date:'2024-01-18',wr:true}]},
+  { id:'dragonsdogma2', title:"Dragon's Dogma 2", genre:'rpg', genreLabel:'Action RPG', year:2024, rating:8.7, studio:'Capcom', platform:'PC/PS5/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co82fo.jpg', desc:'El Arisen regresa en una secuela con un mundo más vasto, clases más profundas y el peon más carismático del gaming.', color:'radial-gradient(ellipse,#1a0a05,#2d1508)', emoji:'🐲', tags:['rpg','open world','acción','fantasía'], badge:'', speedruns:[{rank:1,runner:'DogmaRun',time:'2:44:20',cat:'Any%',platform:'PC',date:'2024-04-10',wr:true}]},
+  { id:'nioh2', title:'Nioh 2', genre:'rpg', genreLabel:'Action RPG', year:2020, rating:9.1, studio:'Team Ninja', platform:'PS4/PS5/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1ybe.jpg', desc:'Hide combate yokai en el Japón feudal. El soulslike con el sistema de combate más profundo del género: Ki Pulse, Burst Counter y transformaciones.', color:'radial-gradient(ellipse,#0a0010,#15001a)', emoji:'👹', tags:['soulslike','rpg','samurai','yokai'], badge:'', speedruns:[{rank:1,runner:'NiohRunner',time:'2:22:44',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true}]},
+  { id:'divinity2', title:'Divinity: Original Sin 2', genre:'rpg', genreLabel:'RPG Táctico', year:2017, rating:9.6, studio:'Larian Studios', platform:'PC/PS4/Xbox/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1r7c.jpg', desc:'Juega como un Origen o crea tu personaje en un mundo donde cada superficie puede interactuar con hechizos. El RPG táctico con más libertad creativa jamás creado.', color:'radial-gradient(ellipse,#0a0510,#050208)', emoji:'🔮', tags:['rpg','táctico','co-op','libertad'], badge:'', speedruns:[{rank:1,runner:'Divinityrun',time:'1:44:22',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'eldenring_dlc', title:'Elden Ring: Shadow of the Erdtree', genre:'rpg', genreLabel:'Action RPG / DLC', year:2024, rating:9.3, studio:'FromSoftware', platform:'PS5/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co8bmb.jpg', desc:'La expansión masiva de Elden Ring. Un reino completamente nuevo, Messmer el Impáler como nuevo villano icónico y jefes que superan en dificultad al juego base.', color:'radial-gradient(ellipse,#1a0a00,#2d1500)', emoji:'🌅', tags:['soulslike','dlc','hard','nuevo contenido'], badge:'DLC GOTY', speedruns:[{rank:1,runner:'LilAggy_DLC',time:'15:44',cat:'Any%',platform:'PC',date:'2024-07-15',wr:true},{rank:2,runner:'Distortion2',time:'15:59',cat:'Any%',platform:'PC',date:'2024-07-12',wr:false}]},
+
+  // ── AVENTURA / OPEN WORLD ──
+  { id:'zelda', title:'Zelda: Tears of the Kingdom', genre:'adventure', genreLabel:'Aventura', year:2023, rating:9.8, studio:'Nintendo', platform:'Nintendo Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co6dh0.jpg', desc:'La secuela de Breath of the Wild te lleva a las alturas del cielo de Hyrule. Construye, fusiona y explora en esta monumental aventura.', color:'radial-gradient(ellipse,#1e4d2b,#0a1f12)', emoji:'🌿', tags:['open world','aventura','nintendo','sandbox'], badge:'', speedruns:[{rank:1,runner:'Player5',time:'1:34:20',cat:'Any%',platform:'Switch',date:'2024-01-20',wr:true},{rank:2,runner:'MajinPhil',time:'1:35:51',cat:'Any%',platform:'Switch',date:'2024-01-18',wr:false},{rank:3,runner:'gymnast86',time:'1:37:22',cat:'Any%',platform:'Switch',date:'2024-01-15',wr:false},{rank:1,runner:'totallynotsara',time:'5:12:44',cat:'All Dungeons',platform:'Switch',date:'2024-01-19',wr:true}]},
+  { id:'zelda_botw', title:'Zelda: Breath of the Wild', genre:'adventure', genreLabel:'Aventura', year:2017, rating:9.7, studio:'Nintendo', platform:'Switch/Wii U', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co3p2d.jpg', desc:'Link despierta sin memoria en un Hyrule devastado. Explora libremente, escala montañas y domina la física ambiental para resolver puzzles únicos.', color:'radial-gradient(ellipse,#1a3d1e,#0a1f10)', emoji:'🌄', tags:['open world','aventura','nintendo','exploración'], badge:'LEGENDARIO', speedruns:[{rank:1,runner:'Player5',time:'23:14',cat:'Any%',platform:'Switch',date:'2024-01-16',wr:true},{rank:2,runner:'gymnast86',time:'23:22',cat:'Any%',platform:'Switch',date:'2024-01-14',wr:false}]},
+  { id:'rdr2', title:'Red Dead Redemption 2', genre:'adventure', genreLabel:'Western', year:2018, rating:9.8, studio:'Rockstar Games', platform:'PS4/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1q1f.jpg', desc:'Arthur Morgan, forajido del Salvaje Oeste de 1899, navega el declive de una era. La narrativa más emotiva y el mundo más detallado en la historia del gaming.', color:'radial-gradient(ellipse,#2d1a00,#1a0e00)', emoji:'🤠', tags:['open world','western','narrativa','simulación'], badge:'OBRA MAESTRA', speedruns:[{rank:1,runner:'SlumpyMcCoy',time:'1:52:10',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true},{rank:2,runner:'Cowboy_Runner',time:'1:53:44',cat:'Any%',platform:'PC',date:'2024-01-09',wr:false}]},
+  { id:'spiderman2', title:"Marvel's Spider-Man 2", genre:'adventure', genreLabel:'Acción / Aventura', year:2023, rating:9.2, studio:'Insomniac Games', platform:'PlayStation 5', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co74g2.jpg', desc:'Peter Parker y Miles Morales unen fuerzas para defender Nueva York. El traje Simbionte transforma el combate en algo brutal y visceral.', color:'radial-gradient(ellipse,#0a0a20,#150528)', emoji:'🕷️', tags:['acción','aventura','superhéroe','ps5'], badge:'', speedruns:[{rank:1,runner:'PeterB_SR',time:'4:22:15',cat:'Any%',platform:'PS5',date:'2024-01-18',wr:true},{rank:2,runner:'WebRunner',time:'4:24:30',cat:'Any%',platform:'PS5',date:'2024-01-15',wr:false}]},
+  { id:'godofwar', title:'God of War Ragnarök', genre:'adventure', genreLabel:'Acción / Aventura', year:2022, rating:9.4, studio:'Santa Monica Studio', platform:'PS4/PS5/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co5s5v.jpg', desc:'Kratos y Atreus viajan por los Nueve Reinos antes del Ragnarök. La relación padre-hijo más profunda del gaming con combate espectacular.', color:'radial-gradient(ellipse,#0f1a2d,#0a0f1a)', emoji:'🪓', tags:['acción','nórdico','narrativa','combate'], badge:'', speedruns:[{rank:1,runner:'MrLow%',time:'5:10:22',cat:'Any%',platform:'PS5',date:'2024-01-20',wr:true},{rank:2,runner:'Krat0sRunner',time:'5:12:40',cat:'Any%',platform:'PS5',date:'2024-01-17',wr:false}]},
+  { id:'ghostoftsushima', title:'Ghost of Tsushima', genre:'adventure', genreLabel:'Aventura / Acción', year:2020, rating:9.3, studio:'Sucker Punch', platform:'PS4/PS5/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4rc0.jpg', desc:'Jinroku Jin protege Tsushima de la invasión mongola. Combate de samurái elegante en un mundo abierto que parece una pintura.', color:'radial-gradient(ellipse,#1a0a00,#0d0500)', emoji:'🌸', tags:['samurái','open world','acción','japón'], badge:'', speedruns:[{rank:1,runner:'GhostRunner',time:'3:15:44',cat:'Any%',platform:'PS5',date:'2024-01-14',wr:true},{rank:2,runner:'JinSakai_SR',time:'3:17:20',cat:'Any%',platform:'PS5',date:'2024-01-11',wr:false}]},
+  { id:'tlou2', title:'The Last of Us Part II', genre:'adventure', genreLabel:'Aventura / Drama', year:2020, rating:9.3, studio:'Naughty Dog', platform:'PS4/PS5/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4jnp.jpg', desc:'Ellie emprende un viaje de venganza. Una narrativa devastadora que cuestiona la moralidad en un mundo postapocalíptico.', color:'radial-gradient(ellipse,#0a1a05,#05100a)', emoji:'🧨', tags:['aventura','drama','post-apocalíptico','narrativa'], badge:'GOTY 2020', speedruns:[{rank:1,runner:'Ellie_SR',time:'4:01:22',cat:'Any%',platform:'PS5',date:'2024-01-10',wr:true},{rank:2,runner:'JoelRunner',time:'4:03:55',cat:'Any%',platform:'PS5',date:'2024-01-08',wr:false}]},
+  { id:'horizonforbidden', title:'Horizon Forbidden West', genre:'adventure', genreLabel:'RPG / Aventura', year:2022, rating:9.0, studio:'Guerrilla Games', platform:'PS4/PS5/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co52l6.jpg', desc:'Aloy viaja hacia el oeste para investigar una plaga que corrompe la tierra. Mundo abierto espectacular con máquinas-animales únicas.', color:'radial-gradient(ellipse,#0a1a10,#051005)', emoji:'🏹', tags:['open world','rpg','post-apocalíptico','acción'], badge:'', speedruns:[{rank:1,runner:'AloyFast',time:'3:44:12',cat:'Any%',platform:'PS5',date:'2024-01-10',wr:true}]},
+  { id:'acmirage', title:"Assassin's Creed Mirage", genre:'adventure', genreLabel:'Acción / Sigilo', year:2023, rating:8.3, studio:'Ubisoft', platform:'PS4/PS5/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co71qb.jpg', desc:'Basim Ibn Ishaq en el Bagdad del siglo IX. Un retorno a las raíces: sigilo, parkour y asesinatos precisos en la ciudad dorada.', color:'radial-gradient(ellipse,#1a1000,#2d1e00)', emoji:'🦅', tags:['sigilo','histórico','parkour','acción'], badge:'', speedruns:[{rank:1,runner:'Basim_Fast',time:'2:10:55',cat:'Any%',platform:'PC',date:'2024-01-08',wr:true}]},
+  { id:'starfield', title:'Starfield', genre:'adventure', genreLabel:'RPG / Sci-Fi', year:2023, rating:8.2, studio:'Bethesda', platform:'PC/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co6nt7.jpg', desc:'El primer RPG espacial original de Bethesda en 25 años. Explora más de 1,000 planetas y descifra el misterio de los Artefactos.', color:'radial-gradient(ellipse,#000010,#00001a)', emoji:'🚀', tags:['rpg','sci-fi','exploración','espacio'], badge:'', speedruns:[{rank:1,runner:'SpaceRunner',time:'28:12',cat:'Any%',platform:'PC',date:'2024-01-15',wr:true}]},
+  { id:'acorigins', title:"Assassin's Creed Origins", genre:'adventure', genreLabel:'RPG / Aventura', year:2017, rating:9.0, studio:'Ubisoft Montreal', platform:'PS4/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1ncw.jpg', desc:'Bayek, un Medjay del Antiguo Egipto, busca venganza mientras funda la primera fraternidad de Asesinos en el Egipto ptolemaico.', color:'radial-gradient(ellipse,#2d1a00,#1a0e00)', emoji:'🐪', tags:['rpg','histórico','egipto','aventura'], badge:'', speedruns:[{rank:1,runner:'OriginsRunner',time:'2:44:22',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'avatarfrontiers', title:'Avatar: Frontiers of Pandora', genre:'adventure', genreLabel:'Aventura / Open World', year:2023, rating:7.8, studio:'Massive Entertainment', platform:'PS5/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co7o5g.jpg', desc:'Explora las Fronteras Occidentales de Pandora como un Na\'vi. El mundo de Pandora recreado con asombroso detalle visual en un juego de aventura en primera persona.', color:'radial-gradient(ellipse,#001a10,#000d08)', emoji:'🌿', tags:['aventura','open world','fps','pandora'], badge:'', speedruns:[{rank:1,runner:'NaviRun',time:'6:44:22',cat:'Any%',platform:'PC',date:'2024-01-15',wr:true}]},
+  { id:'lsurvivor', title:'Star Wars Jedi: Survivor', genre:'adventure', genreLabel:'Acción / Aventura', year:2023, rating:9.1, studio:'Respawn Entertainment', platform:'PS5/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co67sg.jpg', desc:'Cal Kestis sobrevive bajo el Imperio en una galaxia en guerra. La secuela expande el combate con sables, habilidades de la Fuerza y un mundo más amplio con conexiones sorprendentes.', color:'radial-gradient(ellipse,#001520,#000a15)', emoji:'⚔️', tags:['star wars','acción','aventura','jedi'], badge:'', speedruns:[{rank:1,runner:'JediRunner',time:'3:22:44',cat:'Any%',platform:'PC',date:'2024-01-18',wr:true}]},
+
+  // ── METROIDVANIA ──
+  { id:'hollow', title:'Hollow Knight', genre:'metroidvania', genreLabel:'Metroidvania', year:2017, rating:9.4, studio:'Team Cherry', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1rgi.jpg', desc:'Un épico juego de acción-aventura en un reino subterráneo de insectos. Explora vastas cavernas, combate criaturas y domina el combate.', color:'radial-gradient(ellipse,#0d0d1e,#1a1a3e)', emoji:'🦋', tags:['indie','metroidvania','difícil','exploración'], badge:'INDIE GEM', speedruns:[{rank:1,runner:'fireb0rn',time:'1:02:23',cat:'Any%',platform:'PC',date:'2024-01-05',wr:true},{rank:2,runner:'hel',time:'1:02:41',cat:'Any%',platform:'PC',date:'2024-01-03',wr:false},{rank:3,runner:'mah1',time:'1:03:15',cat:'Any%',platform:'PC',date:'2023-12-28',wr:false},{rank:1,runner:'Serena',time:'26:32',cat:'True Ending',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'hk_silksong', title:'Hollow Knight: Silksong', genre:'metroidvania', genreLabel:'Metroidvania', year:2025, rating:9.7, studio:'Team Cherry', platform:'PC/Switch/PS/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1wcq.jpg', desc:'Hornet, la princesa-protectora de Hallownest, despierta en un nuevo reino. La secuela más esperada del gaming indie con nuevas habilidades y mundo enorme.', color:'radial-gradient(ellipse,#0a0510,#050208)', emoji:'🕸️', tags:['indie','metroidvania','difícil','awaited'], badge:'MÁS ESPERADO', speedruns:[{rank:1,runner:'SilkRunner',time:'45:22',cat:'Any%',platform:'PC',date:'2025-01-20',wr:true}]},
+  { id:'dread', title:'Metroid Dread', genre:'metroidvania', genreLabel:'Metroidvania', year:2021, rating:9.2, studio:'MercurySteam', platform:'Nintendo Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4ri2.jpg', desc:'Samus Aran regresa a ZDR. Diseño de niveles perfecto, persecuciones E.M.M.I. terroríficas y combate elegante.', color:'radial-gradient(ellipse,#001a1a,#00102d)', emoji:'👾', tags:['metroidvania','nintendo','acción','ciencia ficción'], badge:'', speedruns:[{rank:1,runner:'Shinesprk',time:'1:31:22',cat:'Any%',platform:'Switch',date:'2024-01-12',wr:true},{rank:2,runner:'SamusRunner',time:'1:32:10',cat:'Any%',platform:'Switch',date:'2024-01-09',wr:false}]},
+  { id:'ori2', title:'Ori and the Will of the Wisps', genre:'metroidvania', genreLabel:'Metroidvania / Plataformas', year:2020, rating:9.4, studio:'Moon Studios', platform:'Xbox/PC/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1rcp.jpg', desc:'Ori explora un mundo mágico para descubrir su destino. Gráficos deslumbrantes, banda sonora orquestal emotiva y plataformas precisas.', color:'radial-gradient(ellipse,#001030,#000520)', emoji:'🌟', tags:['metroidvania','plataformas','artístico','emotivo'], badge:'', speedruns:[{rank:1,runner:'OriRunner',time:'56:44',cat:'Any%',platform:'PC',date:'2024-01-08',wr:true}]},
+  { id:'castlevania', title:'Castlevania: Symphony of the Night', genre:'metroidvania', genreLabel:'Metroidvania Clásico', year:1997, rating:9.6, studio:'Konami', platform:'PS1/Múltiples', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1ub7.jpg', desc:'Alucard explora el castillo de Drácula. El padre del género Metroidvania con exploración, equipamiento, RPG y atmósfera oscura perfectamente balanceados.', color:'radial-gradient(ellipse,#0a0005,#150010)', emoji:'🏰', tags:['metroidvania','clásico','rpg','vampiros'], badge:'CLÁSICO ETERNO', speedruns:[{rank:1,runner:'authorblues',time:'20:11',cat:'Any%',platform:'PSX',date:'2024-01-05',wr:true},{rank:2,runner:'Dunnius',time:'20:22',cat:'Any%',platform:'PSX',date:'2024-01-02',wr:false}]},
+  { id:'grime', title:'GRIME', genre:'metroidvania', genreLabel:'Metroidvania / Soulslike', year:2021, rating:8.7, studio:'Clover Bite', platform:'PC/PS/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co3m2j.jpg', desc:'Una entidad oscura emerge de un mundo de carne y roca. Absorbe enemigos con tu propio cuerpo para ganar habilidades en este metroidvania soulslike.', color:'radial-gradient(ellipse,#0a0005,#050002)', emoji:'🌑', tags:['metroidvania','soulslike','indie','dark'], badge:'', speedruns:[{rank:1,runner:'GrimeRun',time:'1:12:44',cat:'Any%',platform:'PC',date:'2024-01-08',wr:true}]},
+  { id:'aeterna', title:'Aeterna Noctis', genre:'metroidvania', genreLabel:'Metroidvania', year:2021, rating:8.6, studio:'Aeternum Game Studios', platform:'PC/PS4/PS5/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4cs2.jpg', desc:'El Rey de las Tinieblas recorre un vasto metroidvania hecho a mano. Plataformas de alta dificultad y narrativa épica entre luz y oscuridad.', color:'radial-gradient(ellipse,#00001a,#00000d)', emoji:'🌑', tags:['metroidvania','indie','difícil','narrativa'], badge:'', speedruns:[{rank:1,runner:'AeternaRun',time:'2:44:22',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'blasphemous2', title:'Blasphemous 2', genre:'metroidvania', genreLabel:'Metroidvania / Soulslike', year:2023, rating:9.0, studio:'The Game Kitchen', platform:'PC/PS5/Xbox/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co6qv5.jpg', desc:'El Penitente regresa en un mundo de herejía y penitencia grotesca. Metroidvania soulslike con arte pixel impresionante e imaginería religiosa oscura e inquietante.', color:'radial-gradient(ellipse,#0a0000,#1a0000)', emoji:'⛪', tags:['metroidvania','soulslike','pixel art','oscuro'], badge:'', speedruns:[{rank:1,runner:'BlasRunner',time:'1:44:22',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true}]},
+
+  // ── ROGUELITE ──
+  { id:'hades', title:'Hades', genre:'roguelite', genreLabel:'Roguelite', year:2020, rating:9.5, studio:'Supergiant Games', platform:'PC/Switch/PS/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co2bfq.jpg', desc:'Desafía al dios del infierno en este roguelite que combina narrativa excepcional con combate dinámico. Cada intento de escape revela más historia.', color:'radial-gradient(ellipse,#3d0a1a,#200510)', emoji:'🔱', tags:['roguelite','indie','narrativa','acción'], badge:'', speedruns:[{rank:1,runner:'Haelian',time:'5:42',cat:'Any%',platform:'PC',date:'2024-01-22',wr:true},{rank:2,runner:'bionicle',time:'5:49',cat:'Any%',platform:'PC',date:'2024-01-20',wr:false},{rank:3,runner:'SmallAnt',time:'5:55',cat:'Any%',platform:'PC',date:'2024-01-18',wr:false},{rank:1,runner:'Nyx',time:'23:01',cat:'True Ending',platform:'PC',date:'2024-01-21',wr:true}]},
+  { id:'hades2', title:'Hades II', genre:'roguelite', genreLabel:'Roguelite', year:2024, rating:9.3, studio:'Supergiant Games', platform:'PC (Early Access)', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co8bdy.jpg', desc:'Melinoë lucha contra el Titán Cronos. Supergiant expande todo lo que hizo grande al original con nuevas mecánicas y biomas.', color:'radial-gradient(ellipse,#1a003d,#0a001f)', emoji:'🌙', tags:['roguelite','indie','narrativa','acción'], badge:'EARLY ACCESS', speedruns:[{rank:1,runner:'MelRunner',time:'8:12',cat:'Any%',platform:'PC',date:'2024-05-10',wr:true},{rank:2,runner:'Kronos_SR',time:'8:25',cat:'Any%',platform:'PC',date:'2024-05-08',wr:false}]},
+  { id:'dead', title:'Dead Cells', genre:'roguelite', genreLabel:'Roguelite', year:2018, rating:9.0, studio:'Motion Twin', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1rgd.jpg', desc:'Roguelike/metroidvania donde cada muerte te hace más fuerte. Combate fluido y frenético en un castillo en constante cambio.', color:'radial-gradient(ellipse,#2d0a0a,#1a0808)', emoji:'🌀', tags:['roguelite','indie','acción','difícil'], badge:'', speedruns:[{rank:1,runner:'Seraum',time:'9:47',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true},{rank:2,runner:'ItzAdam',time:'10:02',cat:'Any%',platform:'PC',date:'2024-01-10',wr:false},{rank:3,runner:'Slientd',time:'10:18',cat:'Any%',platform:'PC',date:'2024-01-07',wr:false}]},
+  { id:'slay', title:'Slay the Spire', genre:'roguelite', genreLabel:'Roguelite / Cartas', year:2019, rating:9.2, studio:'MegaCrit', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1sb0.jpg', desc:'Construye tu mazo mientras subes la Aguja. El deckbuilder roguelite que definió un género: cada elección de carta puede salvar o hundir tu partida.', color:'radial-gradient(ellipse,#1a1500,#0d0c00)', emoji:'🃏', tags:['roguelite','cartas','estrategia','indie'], badge:'GÉNERO DEFINIDOR', speedruns:[{rank:1,runner:'Jorbs',time:'12:44',cat:'Any% Ironclad',platform:'PC',date:'2024-01-15',wr:true},{rank:2,runner:'Xecnar',time:'13:02',cat:'Any% Ironclad',platform:'PC',date:'2024-01-12',wr:false}]},
+  { id:'binding', title:'The Binding of Isaac: Repentance', genre:'roguelite', genreLabel:'Roguelite', year:2021, rating:9.3, studio:'Nicalis', platform:'PC/Consolas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co3p81.jpg', desc:'Isaac huye a un sótano lleno de horrores bíblicos. El roguelite de disparo más profundo: miles de combinaciones de objetos y sinergias imposibles.', color:'radial-gradient(ellipse,#1a0a00,#0d0500)', emoji:'😢', tags:['roguelite','disparo','horror','indie'], badge:'', speedruns:[{rank:1,runner:'Antoine',time:'2:55',cat:'Dark Room',platform:'PC',date:'2024-01-18',wr:true},{rank:2,runner:'Mattias',time:'3:02',cat:'Dark Room',platform:'PC',date:'2024-01-15',wr:false}]},
+  { id:'balatro', title:'Balatro', genre:'roguelite', genreLabel:'Roguelite / Cartas', year:2024, rating:9.4, studio:'LocalThunk', platform:'PC/PS/Xbox/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co81tl.jpg', desc:'Crea manos de póker imposibles con comodines absurdos. El roguelite de cartas más adictivo de 2024: solo una partida más cada 4 horas.', color:'radial-gradient(ellipse,#0d0500,#1a0a00)', emoji:'🃏', tags:['roguelite','cartas','indie','adictivo'], badge:'', speedruns:[{rank:1,runner:'BalatroRun',time:'18:44',cat:'Any% Win',platform:'PC',date:'2024-05-10',wr:true}]},
+  { id:'riskofrain2', title:'Risk of Rain 2', genre:'roguelite', genreLabel:'Roguelite 3D', year:2020, rating:9.0, studio:'Hopoo Games', platform:'PC/PS4/Xbox/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1rm4.jpg', desc:'Sobrevive en un planeta alienígena hostil acumulando objetos que transforman el combate en caos absoluto.', color:'radial-gradient(ellipse,#001a10,#000d08)', emoji:'🌧️', tags:['roguelite','acción','co-op','objetos'], badge:'', speedruns:[{rank:1,runner:'Nebur',time:'8:32',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'returnal', title:'Returnal', genre:'roguelite', genreLabel:'Roguelite / Shooter', year:2021, rating:9.0, studio:'Housemarque', platform:'PS5/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co2vti.jpg', desc:'Selene atrapada en un bucle temporal en el planeta Atropos. Bullet hell frenético que aprovecha al máximo el DualSense.', color:'radial-gradient(ellipse,#001020,#000510)', emoji:'🔄', tags:['roguelite','shooter','ps5','difícil'], badge:'', speedruns:[{rank:1,runner:'Selene_SR',time:'48:22',cat:'Any%',platform:'PS5',date:'2024-01-16',wr:true},{rank:2,runner:'LoopBreaker',time:'49:10',cat:'Any%',platform:'PS5',date:'2024-01-13',wr:false}]},
+  { id:'noita', title:'Noita', genre:'roguelite', genreLabel:'Roguelite / Magia', year:2020, rating:9.1, studio:'Nolla Games', platform:'PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co27le.jpg', desc:'Cada píxel del mundo es simulado físicamente. Crea varitas mágicas imposibles en un mundo que puede destruirse completamente.', color:'radial-gradient(ellipse,#0a001a,#050010)', emoji:'✨', tags:['roguelite','física','magia','pc'], badge:'', speedruns:[{rank:1,runner:'Salakala',time:'15:22',cat:'Any%',platform:'PC',date:'2024-01-08',wr:true}]},
+  { id:'crypt', title:'Crypt of the NecroDancer', genre:'roguelite', genreLabel:'Roguelite / Ritmo', year:2015, rating:9.0, studio:'Brace Yourself Games', platform:'PC/Switch/PS', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co21wd.jpg', desc:'Roguelite donde todo se mueve al ritmo de la música. Combate en mazmorras procedurales al compás del beat.', color:'radial-gradient(ellipse,#0a0010,#050008)', emoji:'🎵', tags:['roguelite','ritmo','indie','música'], badge:'', speedruns:[{rank:1,runner:'NecroDancer',time:'8:44',cat:'Any% Cadence',platform:'PC',date:'2024-01-10',wr:true}]},
+
+  // ── INDIE ──
+  { id:'celeste', title:'Celeste', genre:'indie', genreLabel:'Plataformas Indie', year:2018, rating:9.3, studio:'Maddy Makes Games', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1mhm.jpg', desc:'Ayuda a Madeline a sobrevivir en su viaje interno a la cima de la Montaña Celeste. Plataformas desafiantes con una historia emotiva sobre la salud mental.', color:'radial-gradient(ellipse,#1a0a3d,#0a0520)', emoji:'🏔️', tags:['indie','plataformas','hard','narrativa'], badge:'', speedruns:[{rank:1,runner:'TGH',time:'26:03',cat:'Any%',platform:'PC',date:'2024-01-14',wr:true},{rank:2,runner:'Woefulwolf',time:'26:11',cat:'Any%',platform:'PC',date:'2024-01-12',wr:false},{rank:3,runner:'Jaderino',time:'26:24',cat:'Any%',platform:'PC',date:'2024-01-10',wr:false}]},
+  { id:'stardew', title:'Stardew Valley', genre:'indie', genreLabel:'Simulación', year:2016, rating:9.2, studio:'ConcernedApe', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co18kx.jpg', desc:'Construye tu granja soñada, conoce a los habitantes del pueblo y forja relaciones en este encantador simulador de vida.', color:'radial-gradient(ellipse,#1a3d0a,#0a1f05)', emoji:'🌾', tags:['indie','simulación','relaxing','farming'], badge:'', speedruns:[{rank:1,runner:'Oleander',time:'1:56:32',cat:'Any%',platform:'PC',date:'2024-01-08',wr:true},{rank:2,runner:'Arleen',time:'1:57:44',cat:'Any%',platform:'PC',date:'2024-01-05',wr:false}]},
+  { id:'undertale', title:'Undertale', genre:'indie', genreLabel:'RPG Indie', year:2015, rating:9.6, studio:'Toby Fox', platform:'PC/Switch/PS', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1tnm.jpg', desc:'Un RPG donde no tienes que matar a nadie. Las decisiones morales son el núcleo de un mundo lleno de personajes memorables.', color:'radial-gradient(ellipse,#0a0505,#150a0a)', emoji:'❤️', tags:['indie','rpg','narrativa','memorable'], badge:'CULTO', speedruns:[{rank:1,runner:'TGH',time:'56:56',cat:'Neutral',platform:'PC',date:'2024-01-20',wr:true},{rank:2,runner:'2player',time:'57:12',cat:'Neutral',platform:'PC',date:'2024-01-18',wr:false}]},
+  { id:'cuphead', title:'Cuphead', genre:'indie', genreLabel:'Run & Gun / Indie', year:2017, rating:9.2, studio:'Studio MDHR', platform:'PC/Xbox/Switch/PS4', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1rar.jpg', desc:'Gráficos animados de los años 30 y jefes brutalmente difíciles que son puras obras de arte en movimiento.', color:'radial-gradient(ellipse,#1a0500,#2d0800)', emoji:'☕', tags:['indie','hard','artístico','run&gun'], badge:'', speedruns:[{rank:1,runner:'SBDWolf',time:'39:22',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true},{rank:2,runner:'CupRunner',time:'39:44',cat:'Any%',platform:'PC',date:'2024-01-09',wr:false}]},
+  { id:'terraria', title:'Terraria', genre:'indie', genreLabel:'Sandbox / Aventura', year:2011, rating:9.4, studio:'Re-Logic', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1su7.jpg', desc:'Sandbox de exploración, construcción y combate en 2D con más contenido que muchos AAA. Jefes masivos y progresión satisfactoria.', color:'radial-gradient(ellipse,#0a1500,#050a00)', emoji:'🌍', tags:['sandbox','indie','exploración','construcción'], badge:'', speedruns:[{rank:1,runner:'Shroom',time:'1:12:44',cat:'Any%',platform:'PC',date:'2024-01-14',wr:true}]},
+  { id:'inscryption', title:'Inscryption', genre:'indie', genreLabel:'Deckbuilder / Roguelite', year:2021, rating:9.2, studio:'Daniel Mullins Games', platform:'PC/PS', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4hcb.jpg', desc:'Un deckbuilder roguelite envuelto en misterio meta-narrativo. Cuanto más juegas, más se transforma en algo inesperado.', color:'radial-gradient(ellipse,#050500,#0a0a00)', emoji:'🃏', tags:['indie','cartas','misterio','meta'], badge:'', speedruns:[{rank:1,runner:'CardShark',time:'48:32',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'disco', title:'Disco Elysium', genre:'indie', genreLabel:'RPG Narrativo', year:2019, rating:9.5, studio:'ZA/UM', platform:'PC/PS4/PS5/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co22af.jpg', desc:'Detective Harry Du Bois despierta sin memoria en un caso de asesinato. RPG puramente narrativo con el texto más brillante en la historia del gaming.', color:'radial-gradient(ellipse,#0a0505,#050000)', emoji:'🕵️', tags:['indie','narrativa','rpg','texto'], badge:'OBRA MAESTRA', speedruns:[{rank:1,runner:'DiscoBoss',time:'1:22:15',cat:'Any%',platform:'PC',date:'2024-01-08',wr:true}]},
+  { id:'omori', title:'OMORI', genre:'indie', genreLabel:'RPG Indie / Horror', year:2020, rating:9.2, studio:'OMOCAT LLC', platform:'PC/Switch/PS/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co3l0w.jpg', desc:'Un chico llamado OMORI explora mundos de ensueño mientras enfrenta una oscura realidad. RPG emotivo y aterrador sobre culpa, pérdida y trauma.', color:'radial-gradient(ellipse,#000005,#000000)', emoji:'😶', tags:['indie','rpg','horror','emotivo'], badge:'', speedruns:[{rank:1,runner:'OmoriRun',time:'3:12:44',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'dave', title:'Dave the Diver', genre:'indie', genreLabel:'Aventura / Gestión', year:2023, rating:9.1, studio:'Mintrocket', platform:'PC/Switch/PS', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co6o6o.jpg', desc:'Dave bucea en el Blue Hole para pescar ingredientes y gestionar su restaurante de sushi. Combinación única de exploración submarina y gestión sorprendentemente profunda.', color:'radial-gradient(ellipse,#001a20,#000d18)', emoji:'🤿', tags:['indie','aventura','gestión','peces'], badge:'', speedruns:[{rank:1,runner:'DiveRun',time:'2:44:22',cat:'Any%',platform:'PC',date:'2024-01-15',wr:true}]},
+  { id:'pizzatower', title:'Pizza Tower', genre:'indie', genreLabel:'Plataformas Indie', year:2023, rating:9.5, studio:'Tour de Pizza', platform:'PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co66fo.jpg', desc:'Peppino Spaghetti sube la Pizza Tower para salvar su pizzería. El plataformas más frenético y caótico: velocidad máxima, humor absurdo y mecánicas ultra satisfactorias.', color:'radial-gradient(ellipse,#1a0800,#0d0400)', emoji:'🍕', tags:['indie','plataformas','velocidad','humor'], badge:'', speedruns:[{rank:1,runner:'PizzaRun',time:'24:44',cat:'Any%',platform:'PC',date:'2024-01-20',wr:true}]},
+  { id:'tunic', title:'Tunic', genre:'indie', genreLabel:'Aventura / Puzzle', year:2022, rating:9.0, studio:'Andrew Shouldice', platform:'PC/PS/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co52hg.jpg', desc:'Un zorrito explora un mundo misterioso reconstruyendo páginas de su propio manual. Homenaje a los primeros Zelda con misterios profundos.', color:'radial-gradient(ellipse,#1a0a00,#0d0500)', emoji:'🦊', tags:['indie','aventura','puzzle','misterio'], badge:'', speedruns:[{rank:1,runner:'TunicRun',time:'1:22:44',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'spiritfarer', title:'Spiritfarer', genre:'indie', genreLabel:'Gestión / Narrativa', year:2020, rating:9.0, studio:'Thunder Lotus Games', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co2awa.jpg', desc:'Stella guía almas al más allá. Un juego de gestión emotivo sobre la muerte, el duelo y dejar ir a las personas que amamos.', color:'radial-gradient(ellipse,#001020,#000810)', emoji:'⛵', tags:['indie','narrativa','gestión','emotivo'], badge:'', speedruns:[{rank:1,runner:'SpiritRunner',time:'4:22:44',cat:'Any%',platform:'PC',date:'2024-01-08',wr:true}]},
+  { id:'shovelknight', title:'Shovel Knight: Treasure Trove', genre:'indie', genreLabel:'Plataformas Indie', year:2014, rating:9.2, studio:'Yacht Club Games', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1su4.jpg', desc:'Un homenaje perfecto al NES con diseño de niveles brillante, banda sonora increíble y generosidad de contenido que avergüenza a muchos AAA.', color:'radial-gradient(ellipse,#001a20,#000d10)', emoji:'🪣', tags:['indie','plataformas','retro','acción'], badge:'', speedruns:[{rank:1,runner:'ShovelTime',time:'44:22',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true}]},
+
+  // ── ACCIÓN ──
+  { id:'minecraft', title:'Minecraft', genre:'action', genreLabel:'Sandbox/Aventura', year:2011, rating:9.0, studio:'Mojang', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co5bzs.jpg', desc:'Crea, explora y sobrevive en un mundo infinito de bloques. El juego más vendido de la historia con posibilidades ilimitadas.', color:'radial-gradient(ellipse,#1a3d1a,#0a200a)', emoji:'⛏️', tags:['sandbox','aventura','creativo','multijugador'], badge:'', speedruns:[{rank:1,runner:'Brentilda',time:'9:54',cat:'Any% RSG',platform:'Java',date:'2024-01-20',wr:true},{rank:2,runner:'dream',time:'10:01',cat:'Any% RSG',platform:'Java',date:'2024-01-18',wr:false}]},
+  { id:'doom2016', title:'DOOM (2016)', genre:'action', genreLabel:'FPS / Acción', year:2016, rating:9.3, studio:'id Software', platform:'PS4/Xbox/PC/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1nn4.jpg', desc:'El Doom Slayer despierta para destruir demonios a velocidad supersónica. Un FPS que reinventó el género: siempre moviéndose, siempre matando.', color:'radial-gradient(ellipse,#1a0000,#2d0000)', emoji:'😤', tags:['fps','acción','demonios','velocidad'], badge:'', speedruns:[{rank:1,runner:'Xamunde',time:'1:02:44',cat:'Any%',platform:'PC',date:'2024-01-15',wr:true},{rank:2,runner:'ChocolateRunner',time:'1:03:10',cat:'Any%',platform:'PC',date:'2024-01-12',wr:false}]},
+  { id:'doometernal', title:'DOOM Eternal', genre:'action', genreLabel:'FPS / Acción', year:2020, rating:9.4, studio:'id Software', platform:'PS4/Xbox/PC/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1yvw.jpg', desc:'El FPS más mecánicamente demandante: gestión de recursos, movilidad 3D extrema y combate que se siente como un solo de metal.', color:'radial-gradient(ellipse,#1a0000,#0d0000)', emoji:'👹', tags:['fps','acción','difícil','velocidad'], badge:'', speedruns:[{rank:1,runner:'ZeroMaster',time:'1:05:55',cat:'Any%',platform:'PC',date:'2024-01-18',wr:true},{rank:2,runner:'DoomRunner',time:'1:06:22',cat:'Any%',platform:'PC',date:'2024-01-15',wr:false}]},
+  { id:'dmc5', title:'Devil May Cry 5', genre:'action', genreLabel:'Hack & Slash', year:2019, rating:9.3, studio:'Capcom', platform:'PS4/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1rc7.jpg', desc:'Dante, Nero y V combaten demonios con un estilo insuperable. El hack&slash más estilizado: domina combos imposibles para rangos SSS.', color:'radial-gradient(ellipse,#1a0000,#2d0505)', emoji:'🔴', tags:['hack&slash','acción','estilo','combos'], badge:'', speedruns:[{rank:1,runner:'dmc5runner',time:'1:44:22',cat:'Any%',platform:'PC',date:'2024-01-14',wr:true},{rank:2,runner:'NeroFast',time:'1:45:15',cat:'Any%',platform:'PC',date:'2024-01-11',wr:false}]},
+  { id:'titanfall2', title:'Titanfall 2', genre:'action', genreLabel:'FPS / Acción', year:2016, rating:9.5, studio:'Respawn Entertainment', platform:'PS4/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1rcd.jpg', desc:'Jack Cooper y su Titán BT-7274: la mejor campaña FPS jamás creada más un multijugador con la movilidad más satisfactoria.', color:'radial-gradient(ellipse,#001520,#000a15)', emoji:'🤖', tags:['fps','mecha','acción','campaña'], badge:'JOYA OCULTA', speedruns:[{rank:1,runner:'Bryonato',time:'1:04:22',cat:'Any%',platform:'PC',date:'2024-01-16',wr:true},{rank:2,runner:'TF2Runner',time:'1:05:10',cat:'Any%',platform:'PC',date:'2024-01-13',wr:false}]},
+  { id:'ultrakill', title:'ULTRAKILL', genre:'action', genreLabel:'FPS Indie', year:2022, rating:9.5, studio:'Arsi "Hakita" Patala', platform:'PC (Early Access)', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4hdd.jpg', desc:'Una máquina de guerra en el infierno: la sangre es combustible. FPS indie más caótico y satisfactorio: estilos S++ a velocidades absurdas.', color:'radial-gradient(ellipse,#1a0000,#0d0000)', emoji:'🩸', tags:['fps','acción','indie','difícil'], badge:'', speedruns:[{rank:1,runner:'UKRunner',time:'28:44',cat:'P%',platform:'PC',date:'2024-01-20',wr:true}]},
+  { id:'mhrise', title:'Monster Hunter Rise: Sunbreak', genre:'action', genreLabel:'Acción / RPG', year:2022, rating:9.1, studio:'Capcom', platform:'Switch/PC/PS/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co55kp.jpg', desc:'Caza monstruos en Kamura Village con el Wirebug. Monster Hunter más ágil y accesible con el espectacular sistema de combate Sunbreak.', color:'radial-gradient(ellipse,#1a0a00,#2d1500)', emoji:'🗺️', tags:['acción','rpg','caza','nintendo'], badge:'', speedruns:[{rank:1,runner:'MHRiseRunner',time:'5:22',cat:'Any% Glitched',platform:'PC',date:'2024-01-12',wr:true}]},
+  { id:'bayonetta2', title:'Bayonetta 2', genre:'action', genreLabel:'Hack & Slash', year:2014, rating:9.5, studio:'PlatinumGames', platform:'Switch/Wii U', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co6hly.jpg', desc:'La bruja más estilosa sube al Paraíso a combatir ángeles y demonios. El hack&slash definitivo con invocaciones masivas y acción elegante.', color:'radial-gradient(ellipse,#0a001a,#05000d)', emoji:'💋', tags:['hack&slash','acción','estilo','nintendo'], badge:'', speedruns:[{rank:1,runner:'Bay2Runner',time:'2:22:44',cat:'Any%',platform:'Switch',date:'2024-01-10',wr:true}]},
+  { id:'genshin', title:'Genshin Impact', genre:'action', genreLabel:'RPG / Gacha', year:2020, rating:8.6, studio:'HoYoverse', platform:'PC/PS/Mobile', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4671.jpg', desc:'Explora Teyvat, un mundo de siete naciones controladas por elementos. RPG de acción gacha con mundo abierto impresionante y actualizaciones constantes.', color:'radial-gradient(ellipse,#001a10,#000d08)', emoji:'🌊', tags:['rpg','gacha','open world','acción'], badge:'', speedruns:[{rank:1,runner:'TravelerRun',time:'4:22:44',cat:'Any% Main Quest',platform:'PC',date:'2024-01-15',wr:true}]},
+
+  // ── FPS ──
+  { id:'haloinfinite', title:'Halo Infinite', genre:'fps', genreLabel:'FPS / Acción', year:2021, rating:8.7, studio:'343 Industries', platform:'Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4hk4.jpg', desc:'Master Chief en el Zeta Halo. El mejor multijugador de la franquicia en años con el gancho como mecánica transformadora.', color:'radial-gradient(ellipse,#001a10,#000d08)', emoji:'🪖', tags:['fps','acción','sci-fi','multijugador'], badge:'', speedruns:[{rank:1,runner:'ChiefRunner',time:'2:44:22',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true}]},
+  { id:'deathloop', title:'Deathloop', genre:'fps', genreLabel:'FPS / Roguelite', year:2021, rating:9.0, studio:'Arkane Studios', platform:'PS5/PC/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co2u9t.jpg', desc:'Colt atrampado en un bucle temporal en Blackreef. Mata 8 objetivos en un solo día usando poderes y creatividad. Arkane en su máxima expresión.', color:'radial-gradient(ellipse,#0a0500,#1a0a00)', emoji:'🔁', tags:['fps','roguelite','sigilo','creatividad'], badge:'', speedruns:[{rank:1,runner:'DeathRunner',time:'22:44',cat:'Any%',platform:'PC',date:'2024-01-14',wr:true}]},
+  { id:'prey2017', title:'Prey (2017)', genre:'fps', genreLabel:'FPS / Immersive Sim', year:2017, rating:9.1, studio:'Arkane Studios', platform:'PS4/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1ns9.jpg', desc:'Morgan Yu despierta en la estación espacial Talos I infestada de alienígenas. El immersive sim más completo donde cada sistema interactúa con otro.', color:'radial-gradient(ellipse,#001020,#000510)', emoji:'🛸', tags:['fps','immersive sim','sci-fi','sigilo'], badge:'JOYA OCULTA', speedruns:[{rank:1,runner:'PreyRun',time:'10:22',cat:'Any% Glitchless',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'metro', title:'Metro Exodus', genre:'fps', genreLabel:'FPS / Survival', year:2019, rating:9.0, studio:'4A Games', platform:'PC/PS4/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1ntd.jpg', desc:'Artyom deja el Metro de Moscú para cruzar Rusia post-nuclear. Un FPS lineal que sabe cuándo expandirse en mundo semiabierto con atmósfera insuperable.', color:'radial-gradient(ellipse,#0a0500,#150a00)', emoji:'🚂', tags:['fps','survival','post-apocalíptico','narrativa'], badge:'', speedruns:[{rank:1,runner:'MetroRunner',time:'3:22:44',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true}]},
+
+  // ── HORROR ──
+  { id:'re4r', title:'Resident Evil 4 Remake', genre:'horror', genreLabel:'Survival Horror', year:2023, rating:9.6, studio:'Capcom', platform:'PS4/PS5/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co6eil.jpg', desc:'Leon S. Kennedy rescata a la hija del presidente. La reimaginación perfecta del mejor survival horror con combate renovado.', color:'radial-gradient(ellipse,#0a0500,#150800)', emoji:'🎖️', tags:['horror','survival','acción','remake'], badge:'REMAKE PERFECTO', speedruns:[{rank:1,runner:'spicee',time:'1:32:44',cat:'Any%',platform:'PC',date:'2024-01-20',wr:true},{rank:2,runner:'Leon_SR',time:'1:33:22',cat:'Any%',platform:'PC',date:'2024-01-17',wr:false}]},
+  { id:'re2r', title:'Resident Evil 2 Remake', genre:'horror', genreLabel:'Survival Horror', year:2019, rating:9.4, studio:'Capcom', platform:'PS4/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1rba.jpg', desc:'Leon y Claire sobreviven Raccoon City. Terror genuino, Mr. X implacable y atmósfera perfectamente opresiva.', color:'radial-gradient(ellipse,#050500,#0a0a00)', emoji:'🧟', tags:['horror','survival','zombies','remake'], badge:'', speedruns:[{rank:1,runner:'Bawkbasoup',time:'48:22',cat:'Any% Leon A',platform:'PC',date:'2024-01-15',wr:true},{rank:2,runner:'ZombieKiller',time:'48:55',cat:'Any% Leon A',platform:'PC',date:'2024-01-12',wr:false}]},
+  { id:'silenthillr', title:'Silent Hill 2 Remake', genre:'horror', genreLabel:'Horror Psicológico', year:2024, rating:9.2, studio:'Bloober Team', platform:'PS5/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co8bqn.jpg', desc:'James Sunderland regresa a Silent Hill. La reimaginación del horror psicológico más influyente de la historia con gráficos modernos.', color:'radial-gradient(ellipse,#0a0505,#050000)', emoji:'🌫️', tags:['horror','psicológico','remake','atmósfera'], badge:'', speedruns:[{rank:1,runner:'SilentRunner',time:'3:22:44',cat:'Any%',platform:'PC',date:'2024-10-10',wr:true}]},
+  { id:'re7', title:'Resident Evil 7: Biohazard', genre:'horror', genreLabel:'Survival Horror', year:2017, rating:9.2, studio:'Capcom', platform:'PS4/Xbox/PC/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1n3p.jpg', desc:'Ethan Winters busca a su esposa en una mansión de Louisiana. El reinicio de RE que restauró el terror puro de la saga.', color:'radial-gradient(ellipse,#0a0a00,#050500)', emoji:'🏚️', tags:['horror','survival','primera persona','ps4'], badge:'', speedruns:[{rank:1,runner:'RE7Runner',time:'1:22:44',cat:'Any%',platform:'PC',date:'2024-01-12',wr:true}]},
+  { id:'amnesia', title:'Amnesia: The Bunker', genre:'horror', genreLabel:'Horror de Supervivencia', year:2023, rating:8.8, studio:'Frictional Games', platform:'PC/PS4/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co6ltb.jpg', desc:'Un soldado francés sobrevive en un búnker de la Primera Guerra Mundial con un monstruo inmortal. Horror sistémico donde cada run es diferente.', color:'radial-gradient(ellipse,#0a0800,#050400)', emoji:'🔦', tags:['horror','supervivencia','sigilo','indie'], badge:'', speedruns:[{rank:1,runner:'HenriRunner',time:'22:44',cat:'Any%',platform:'PC',date:'2024-01-08',wr:true}]},
+  { id:'littlenightmares2', title:'Little Nightmares II', genre:'horror', genreLabel:'Horror / Plataformas', year:2021, rating:9.0, studio:'Tarsier Studios', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co2vre.jpg', desc:'Mono y Six huyen de un mundo distorsionado controlado por una señal de televisión. Horror atmosférico sin una sola línea de diálogo.', color:'radial-gradient(ellipse,#050505,#0a0808)', emoji:'📺', tags:['horror','plataformas','atmosférico','narrativa'], badge:'', speedruns:[{rank:1,runner:'NightmaresRun',time:'1:22:44',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'residentevil8', title:'Resident Evil Village', genre:'horror', genreLabel:'Survival Horror', year:2021, rating:9.1, studio:'Capcom', platform:'PS4/PS5/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co2rsw.jpg', desc:'Ethan Winters viaja a un pueblo de Europa del Este para rescatar a su hija. Lady Dimitrescu, hombres lobo y una atmósfera única hacen de Village una experiencia memorable.', color:'radial-gradient(ellipse,#0a0510,#050208)', emoji:'🏚️', tags:['horror','survival','primera persona','acción'], badge:'', speedruns:[{rank:1,runner:'VillageRunner',time:'1:44:22',cat:'Any%',platform:'PC',date:'2024-01-14',wr:true}]},
+
+  // ── ESTRATEGIA ──
+  { id:'civilization6', title:'Civilization VI', genre:'strategy', genreLabel:'Estrategia por Turnos', year:2016, rating:9.0, studio:'Firaxis Games', platform:'PC/PS4/Xbox/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1ncu.jpg', desc:'Construye un imperio que resista el paso del tiempo. El 4X definitivo con una variedad enorme de civilizaciones y estilos de juego.', color:'radial-gradient(ellipse,#0a1500,#051000)', emoji:'👑', tags:['estrategia','turnos','civilización','4x'], badge:'', speedruns:[{rank:1,runner:'CivKing',time:'12:22',cat:'Any% (Domination)',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'xcom2', title:'XCOM 2: War of the Chosen', genre:'strategy', genreLabel:'Estrategia Táctica', year:2017, rating:9.2, studio:'Firaxis Games', platform:'PC/Consolas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1s8o.jpg', desc:'Lidera la resistencia contra el dominio alienígena. Tácticas por turnos donde cada soldado tiene historia y su muerte importa.', color:'radial-gradient(ellipse,#001005,#000802)', emoji:'🔫', tags:['estrategia','turnos','táctico','sci-fi'], badge:'', speedruns:[{rank:1,runner:'XCOMrunner',time:'2:15:44',cat:'Any%',platform:'PC',date:'2024-01-08',wr:true}]},
+  { id:'frostpunk', title:'Frostpunk 2', genre:'strategy', genreLabel:'City Builder / Supervivencia', year:2024, rating:9.1, studio:'11 bit studios', platform:'PC/PS5/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co84p9.jpg', desc:'Lidera una metrópolis congelada. Decisiones morales imposibles entre bienestar de tu gente y supervivencia de la civilización.', color:'radial-gradient(ellipse,#001020,#000810)', emoji:'❄️', tags:['estrategia','city builder','supervivencia','dilemas'], badge:'', speedruns:[{rank:1,runner:'FrostRunner',time:'5:44:22',cat:'Campaign Any%',platform:'PC',date:'2024-10-15',wr:true}]},
+  { id:'totalwar', title:'Total War: Warhammer III', genre:'strategy', genreLabel:'RTS / Estrategia', year:2022, rating:9.0, studio:'Creative Assembly', platform:'PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co52b3.jpg', desc:'El RTS de fantasía más épico: batallas masivas entre demonios del Caos, dioses del orden y todo lo que hay entre medio.', color:'radial-gradient(ellipse,#1a0005,#0d0002)', emoji:'⚔️', tags:['estrategia','rts','warhammer','fantasía'], badge:'', speedruns:[{rank:1,runner:'WarhammerRun',time:'4:22:44',cat:'Grand Campaign Any%',platform:'PC',date:'2024-01-12',wr:true}]},
+  { id:'desperados3', title:'Desperados III', genre:'strategy', genreLabel:'Táctico en Tiempo Real', year:2020, rating:9.2, studio:'Mimimi Games', platform:'PC/PS4/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1yla.jpg', desc:'Cooper y su equipo usan sigilo y coordinación táctica en el Salvaje Oeste. El mejor juego táctico en tiempo real de la generación.', color:'radial-gradient(ellipse,#1a0a00,#0d0500)', emoji:'🤠', tags:['estrategia','táctico','sigilo','western'], badge:'', speedruns:[{rank:1,runner:'DesperadosRun',time:'3:44:22',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true}]},
+
+  // ── PLATAFORMAS ──
+  { id:'mario', title:'Super Mario Odyssey', genre:'platforms', genreLabel:'Plataformas 3D', year:2017, rating:9.7, studio:'Nintendo', platform:'Nintendo Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1tmu.jpg', desc:'Mario viaja por el mundo real con Cappy para rescatar a Peach. El sandbox de plataformas 3D más inventivo con 999 Lunas.', color:'radial-gradient(ellipse,#1a0500,#2d0800)', emoji:'🎩', tags:['plataformas','nintendo','sandbox','coleccionables'], badge:'', speedruns:[{rank:1,runner:'cheese05',time:'1:00:22',cat:'Any%',platform:'Switch',date:'2024-01-22',wr:true},{rank:2,runner:'MarioSpeed',time:'1:00:44',cat:'Any%',platform:'Switch',date:'2024-01-20',wr:false}]},
+  { id:'astro', title:"Astro Bot", genre:'platforms', genreLabel:'Plataformas 3D', year:2024, rating:9.8, studio:'Team Asobi', platform:'PlayStation 5', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co8bpu.jpg', desc:'Astro recorre mundos temáticos rescatando robots PlayStation. El mejor plataformas 3D desde Mario Odyssey con amor genuino por la historia del gaming.', color:'radial-gradient(ellipse,#001a2d,#001020)', emoji:'🤖', tags:['plataformas','ps5','nintendo-like','creativo'], badge:'GOTY 2024', speedruns:[{rank:1,runner:'AstroSpeed',time:'3:22:10',cat:'Any%',platform:'PS5',date:'2024-10-10',wr:true}]},
+  { id:'rayman', title:'Rayman Legends', genre:'platforms', genreLabel:'Plataformas 2D', year:2013, rating:9.4, studio:'Ubisoft Montpellier', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1rcc.jpg', desc:'El mejor juego de plataformas 2D de la década: diseño de niveles impecable, gráficos artísticos hermosos y niveles musicales legendarios.', color:'radial-gradient(ellipse,#1a1500,#0d0c00)', emoji:'🎵', tags:['plataformas','2d','artístico','co-op'], badge:'', speedruns:[{rank:1,runner:'Rayman_SR',time:'1:22:44',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'donkeykong', title:'Donkey Kong Country: Tropical Freeze', genre:'platforms', genreLabel:'Plataformas 2D', year:2014, rating:9.2, studio:'Retro Studios', platform:'Wii U/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co2wb0.jpg', desc:'DK libera DK Island de los vikingos helados. El juego de plataformas 2D más difícil y satisfactorio de Nintendo.', color:'radial-gradient(ellipse,#1a0a00,#2d1500)', emoji:'🦍', tags:['plataformas','nintendo','difícil','2d'], badge:'', speedruns:[{rank:1,runner:'DKRunner',time:'1:44:22',cat:'Any%',platform:'Switch',date:'2024-01-12',wr:true}]},
+  { id:'kirby', title:"Kirby and the Forgotten Land", genre:'platforms', genreLabel:'Plataformas 3D', year:2022, rating:9.0, studio:'HAL Laboratory', platform:'Nintendo Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co52i9.jpg', desc:'Kirby explora una civilización olvidada en 3D. El mejor juego de Kirby jamás creado con el sistema Mouthful Mode y niveles creativamente diseñados.', color:'radial-gradient(ellipse,#1a0010,#0d0008)', emoji:'🌸', tags:['plataformas','nintendo','familia','3d'], badge:'', speedruns:[{rank:1,runner:'KirbyRun',time:'2:22:44',cat:'Any%',platform:'Switch',date:'2024-01-10',wr:true}]},
+
+  // ── LUCHA ──
+  { id:'tekken8', title:'Tekken 8', genre:'fighting', genreLabel:'Lucha 3D', year:2024, rating:9.1, studio:'Bandai Namco', platform:'PS5/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co7tbo.jpg', desc:'El enfrentamiento definitivo entre Jin Kazama y Kazuya Mishima. Sistema Heat que añade profundidad y espectacularidad al combate.', color:'radial-gradient(ellipse,#1a0500,#2d0800)', emoji:'👊', tags:['lucha','competitivo','esports','3d'], badge:'', speedruns:[]},
+  { id:'streetfighter6', title:'Street Fighter 6', genre:'fighting', genreLabel:'Lucha 2D', year:2023, rating:9.3, studio:'Capcom', platform:'PS4/PS5/Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co6b36.jpg', desc:'El mejor Street Fighter jamás creado con el Drive System, World Tour mode y elenco perfectamente equilibrado.', color:'radial-gradient(ellipse,#1a0500,#0d0200)', emoji:'🥊', tags:['lucha','2d','competitivo','esports'], badge:'', speedruns:[]},
+  { id:'mortalkombat1', title:'Mortal Kombat 1', genre:'fighting', genreLabel:'Lucha 2D', year:2023, rating:8.7, studio:'NetherRealm Studios', platform:'PS5/Xbox/PC/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co7ikm.jpg', desc:'Liu Kang reinicia la línea temporal de MK. Fatalities brutales, sistema Kameo y el mejor elenco de la era moderna.', color:'radial-gradient(ellipse,#1a0000,#0d0000)', emoji:'💀', tags:['lucha','2d','gore','violencia'], badge:'', speedruns:[]},
+  { id:'granblue', title:'Granblue Fantasy Versus: Rising', genre:'fighting', genreLabel:'Lucha 2D', year:2023, rating:9.0, studio:'Arc System Works', platform:'PS4/PS5/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co7lbb.jpg', desc:'El juego de lucha 2D más accesible para nuevos jugadores sin sacrificar profundidad. Gráficos estilo anime y sistema de combate que premia la creatividad.', color:'radial-gradient(ellipse,#001a2d,#00101a)', emoji:'⚔️', tags:['lucha','2d','anime','competitivo'], badge:'', speedruns:[]},
+
+  // ── DEPORTES / CARRERAS ──
+  { id:'forza5', title:'Forza Horizon 5', genre:'racing', genreLabel:'Carreras / Open World', year:2021, rating:9.5, studio:'Playground Games', platform:'Xbox/PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4zut.jpg', desc:'La fiesta del motor en México. Cientos de coches con físicas extraordinarias y el mejor ciclo climatológico en un juego de carreras.', color:'radial-gradient(ellipse,#1a0a00,#0d0500)', emoji:'🏎️', tags:['carreras','open world','xbox','autos'], badge:'', speedruns:[{rank:1,runner:'HorizonPro',time:'8:22',cat:'Story Any%',platform:'PC',date:'2024-01-15',wr:true}]},
+  { id:'gt7', title:'Gran Turismo 7', genre:'racing', genreLabel:'Simulador de Carreras', year:2022, rating:8.8, studio:'Polyphony Digital', platform:'PS4/PS5', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co4lh8.jpg', desc:'El simulador de automovilismo definitivo con 400+ coches recreados con precisión física extrema.', color:'radial-gradient(ellipse,#0a0005,#150008)', emoji:'🏁', tags:['carreras','simulación','ps5','autos'], badge:'', speedruns:[{rank:1,runner:'GT7_SR',time:'2:44',cat:'Nürburgring',platform:'PS5',date:'2024-01-10',wr:true}]},
+  { id:'fc25', title:'EA Sports FC 25', genre:'sports', genreLabel:'Fútbol', year:2024, rating:7.5, studio:'EA Sports', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co8bpu.jpg', desc:'La marca FIFA evolucionada con Rush (5v5) y Ultimate Team más accesible en el simulador de fútbol más jugado del mundo.', color:'radial-gradient(ellipse,#001a05,#000d02)', emoji:'⚽', tags:['fútbol','deportes','multijugador','ultimate team'], badge:'', speedruns:[]},
+  { id:'nba2k24', title:'NBA 2K24', genre:'sports', genreLabel:'Baloncesto', year:2023, rating:7.8, studio:'Visual Concepts', platform:'Todas las plataformas', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co6xo6.jpg', desc:'El simulador de baloncesto más completo con el modo MyCareer más profundo del género y el mejor modo Mi Equipo para coleccionistas.', color:'radial-gradient(ellipse,#001520,#000a15)', emoji:'🏀', tags:['baloncesto','deportes','multijugador','simulación'], badge:'', speedruns:[]},
+
+  // ── SIMULACIÓN / SANDBOX ──
+  { id:'factorio', title:'Factorio', genre:'simulation', genreLabel:'Construcción / Estrategia', year:2020, rating:9.8, studio:'Wube Software', platform:'PC', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1qd1.jpg', desc:'Construye fábricas industriales en un planeta alienígena para lanzar un cohete. El juego más eficientemente diseñado del mundo.', color:'radial-gradient(ellipse,#0a0500,#150800)', emoji:'⚙️', tags:['factory','estrategia','automatización','indie'], badge:'', speedruns:[{rank:1,runner:'FactorioSR',time:'2:59:44',cat:'Any% Default',platform:'PC',date:'2024-01-18',wr:true}]},
+  { id:'nomasnsky', title:"No Man's Sky", genre:'simulation', genreLabel:'Exploración / Sandbox', year:2016, rating:8.5, studio:'Hello Games', platform:'PC/PS/Xbox/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co1sb1.jpg', desc:'Explora un universo procedural con 18 quintillones de planetas. La mayor redención en la historia del gaming con actualizaciones masivas gratuitas.', color:'radial-gradient(ellipse,#000a20,#000515)', emoji:'🌌', tags:['exploración','sandbox','sci-fi','multijugador'], badge:'REDENCIÓN ÉPICA', speedruns:[{rank:1,runner:'SpaceExplorer',time:'22:44',cat:'Any%',platform:'PC',date:'2024-01-08',wr:true}]},
+  { id:'powerwash', title:'PowerWash Simulator', genre:'simulation', genreLabel:'Simulación / Relajante', year:2022, rating:8.8, studio:'FuturLab', platform:'PC/PS/Xbox/Switch', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co5s96.jpg', desc:'Limpia suciedad con una hidrolimpiadora. La experiencia más terapéutica del gaming: cada zona limpia es una pequeña victoria satisfactoria.', color:'radial-gradient(ellipse,#001a2d,#00101a)', emoji:'💦', tags:['simulación','relajante','limpieza','co-op'], badge:'', speedruns:[{rank:1,runner:'WashRunner',time:'1:22:44',cat:'Any%',platform:'PC',date:'2024-01-10',wr:true}]},
+  { id:'cities', title:'Cities: Skylines II', genre:'simulation', genreLabel:'City Builder', year:2023, rating:7.8, studio:'Colossal Order', platform:'PC/PS5/Xbox', cover:'https://images.igdb.com/igdb/image/upload/t_cover_big/co7anm.jpg', desc:'Construye y gestiona la metrópolis de tus sueños con el simulador de ciudad más detallado. Tráfico, economía y servicios en una escala de complejidad total.', color:'radial-gradient(ellipse,#001020,#000810)', emoji:'🏙️', tags:['city builder','simulación','gestión','construcción'], badge:'', speedruns:[]},
+];
+
+const allSpeedruns = [
+  {game:'Elden Ring',cat:'Any%',runner:'LilAggy',time:'21:52',platform:'PC',date:'2024-01-15',wr:true,gameId:'elden'},
+  {game:'Celeste',cat:'Any%',runner:'TGH',time:'26:03',platform:'PC',date:'2024-01-14',wr:true,gameId:'celeste'},
+  {game:'Hades',cat:'Any%',runner:'Haelian',time:'5:42',platform:'PC',date:'2024-01-22',wr:true,gameId:'hades'},
+  {game:'Hollow Knight',cat:'Any%',runner:'fireb0rn',time:'1:02:23',platform:'PC',date:'2024-01-05',wr:true,gameId:'hollow'},
+  {game:'Zelda: TotK',cat:'Any%',runner:'Player5',time:'1:34:20',platform:'Switch',date:'2024-01-20',wr:true,gameId:'zelda'},
+  {game:'Dead Cells',cat:'Any%',runner:'Seraum',time:'9:47',platform:'PC',date:'2024-01-12',wr:true,gameId:'dead'},
+  {game:'Minecraft',cat:'Any% RSG',runner:'Brentilda',time:'9:54',platform:'Java',date:'2024-01-20',wr:true,gameId:'minecraft'},
+  {game:'Stardew Valley',cat:'Any%',runner:'Oleander',time:'1:56:32',platform:'PC',date:'2024-01-08',wr:true,gameId:'stardew'},
+  {game:'Bloodborne',cat:'Any%',runner:'Harzipan',time:'20:47',platform:'PS4',date:'2024-01-18',wr:true,gameId:'bloodborne'},
+  {game:'Sekiro',cat:'Any%',runner:'Tob3000',time:'20:01',platform:'PC',date:'2024-01-12',wr:true,gameId:'sekiro'},
+  {game:'Dark Souls III',cat:'Any%',runner:'catalyst',time:'33:25',platform:'PC',date:'2024-01-10',wr:true,gameId:'darksouls3'},
+  {game:'Resident Evil 4R',cat:'Any%',runner:'spicee',time:'1:32:44',platform:'PC',date:'2024-01-20',wr:true,gameId:'re4r'},
+  {game:'DOOM (2016)',cat:'Any%',runner:'Xamunde',time:'1:02:44',platform:'PC',date:'2024-01-15',wr:true,gameId:'doom2016'},
+  {game:'DOOM Eternal',cat:'Any%',runner:'ZeroMaster',time:'1:05:55',platform:'PC',date:'2024-01-18',wr:true,gameId:'doometernal'},
+  {game:'Titanfall 2',cat:'Any%',runner:'Bryonato',time:'1:04:22',platform:'PC',date:'2024-01-16',wr:true,gameId:'titanfall2'},
+  {game:'Super Mario Odyssey',cat:'Any%',runner:'cheese05',time:'1:00:22',platform:'Switch',date:'2024-01-22',wr:true,gameId:'mario'},
+  {game:'Undertale',cat:'Neutral',runner:'TGH',time:'56:56',platform:'PC',date:'2024-01-20',wr:true,gameId:'undertale'},
+  {game:'Cuphead',cat:'Any%',runner:'SBDWolf',time:'39:22',platform:'PC',date:'2024-01-12',wr:true,gameId:'cuphead'},
+  {game:'Metroid Dread',cat:'Any%',runner:'Shinesprk',time:'1:31:22',platform:'Switch',date:'2024-01-12',wr:true,gameId:'dread'},
+  {game:'Hades II',cat:'Any%',runner:'MelRunner',time:'8:12',platform:'PC',date:'2024-05-10',wr:true,gameId:'hades2'},
+  {game:'Ghost of Tsushima',cat:'Any%',runner:'GhostRunner',time:'3:15:44',platform:'PS5',date:'2024-01-14',wr:true,gameId:'ghostoftsushima'},
+  {game:'God of War Ragnarök',cat:'Any%',runner:'MrLow%',time:'5:10:22',platform:'PS5',date:'2024-01-20',wr:true,gameId:'godofwar'},
+  {game:'The Last of Us II',cat:'Any%',runner:'Ellie_SR',time:'4:01:22',platform:'PS5',date:'2024-01-10',wr:true,gameId:'tlou2'},
+  {game:"Baldur's Gate 3",cat:'Any% Glitched',runner:'Iced',time:'3:54',platform:'PC',date:'2024-01-22',wr:true,gameId:'baldursgate3'},
+  {game:'Persona 5 Royal',cat:'Any%',runner:'Satoshi_',time:'2:47:22',platform:'PC',date:'2024-01-12',wr:true,gameId:'persona5'},
+  {game:'Cyberpunk 2077',cat:'Any%',runner:'Helo',time:'6:02',platform:'PC',date:'2024-01-18',wr:true,gameId:'cyberpunk'},
+  {game:'Elden Ring',cat:'Any%',runner:'Distortion2',time:'22:08',platform:'PC',date:'2024-01-10',wr:false,gameId:'elden'},
+  {game:'Hades',cat:'True Ending',runner:'Nyx',time:'23:01',platform:'PC',date:'2024-01-21',wr:true,gameId:'hades'},
+  {game:'Zelda: TotK',cat:'All Dungeons',runner:'totallynotsara',time:'5:12:44',platform:'Switch',date:'2024-01-19',wr:true,gameId:'zelda'},
+  {game:'Hollow Knight',cat:'True Ending',runner:'Serena',time:'26:32',platform:'PC',date:'2024-01-10',wr:true,gameId:'hollow'},
+  {game:'Celeste',cat:'Any%',runner:'Woefulwolf',time:'26:11',platform:'PC',date:'2024-01-12',wr:false,gameId:'celeste'},
+  {game:'Dead Cells',cat:'Any%',runner:'ItzAdam',time:'10:02',platform:'PC',date:'2024-01-10',wr:false,gameId:'dead'},
+  {game:'Elden Ring',cat:'All Bosses',runner:'SoulsSpeedrun',time:'1:45:32',platform:'PC',date:'2024-01-12',wr:true,gameId:'elden'},
+  {game:'Sekiro',cat:'Any%',runner:'CouchJockey',time:'20:18',platform:'PC',date:'2024-01-09',wr:false,gameId:'sekiro'},
+  {game:'RE4 Remake',cat:'Any%',runner:'Leon_SR',time:'1:33:22',platform:'PC',date:'2024-01-17',wr:false,gameId:'re4r'},
+  {game:'Noita',cat:'Any%',runner:'Salakala',time:'15:22',platform:'PC',date:'2024-01-08',wr:true,gameId:'noita'},
+  {game:'Factorio',cat:'Any% Default',runner:'FactorioSR',time:'2:59:44',platform:'PC',date:'2024-01-18',wr:true,gameId:'factorio'},
+  {game:'Returnal',cat:'Any%',runner:'Selene_SR',time:'48:22',platform:'PS5',date:'2024-01-16',wr:true,gameId:'returnal'},
+  {game:'Astro Bot',cat:'Any%',runner:'AstroSpeed',time:'3:22:10',platform:'PS5',date:'2024-10-10',wr:true,gameId:'astro'},
+  {game:'Silent Hill 2R',cat:'Any%',runner:'SilentRunner',time:'3:22:44',platform:'PC',date:'2024-10-10',wr:true,gameId:'silenthillr'},
+  {game:'Balatro',cat:'Any% Win',runner:'BalatroRun',time:'18:44',platform:'PC',date:'2024-05-10',wr:true,gameId:'balatro'},
+  {game:'Dark Souls (Remast.)',cat:'Any%',runner:'catalystz',time:'32:02',platform:'PC',date:'2024-01-12',wr:true,gameId:'darksouls1'},
+  {game:'Nioh 2',cat:'Any%',runner:'NiohRunner',time:'2:22:44',platform:'PC',date:'2024-01-12',wr:true,gameId:'nioh2'},
+  {game:'Pizza Tower',cat:'Any%',runner:'PizzaRun',time:'24:44',platform:'PC',date:'2024-01-20',wr:true,gameId:'pizzatower'},
+  {game:'DOOM Eternal',cat:'Any%',runner:'DoomRunner',time:'1:06:22',platform:'PC',date:'2024-01-15',wr:false,gameId:'doometernal'},
+  {game:'RE Village',cat:'Any%',runner:'VillageRunner',time:'1:44:22',platform:'PC',date:'2024-01-14',wr:true,gameId:'residentevil8'},
+  {game:'Cuphead',cat:'Any%',runner:'CupRunner',time:'39:44',platform:'PC',date:'2024-01-09',wr:false,gameId:'cuphead'},
+  {game:'Hades II',cat:'Any%',runner:'Kronos_SR',time:'8:25',platform:'PC',date:'2024-05-08',wr:false,gameId:'hades2'},
+];
+
+const recommendations = {
+  all: [
+    {id:'titanfall2',reason:'El FPS con la mejor campaña jamás creada. Criminalmente infravalorado.',match:'98% compatible'},
+    {id:'hollow',reason:'Si te gustó Elden Ring, este metroidvania te desafiará igual de intensamente.',match:'95% compatible'},
+    {id:'hades2',reason:'La secuela mejora todo lo del original. Narrativa y combate extraordinarios.',match:'94% compatible'},
+    {id:'baldursgate3',reason:'El RPG definitivo con libertad de elección sin igual en el género.',match:'93% compatible'},
+    {id:'celeste',reason:'Plataformas con corazón: difícil pero increíblemente satisfactorio.',match:'91% compatible'},
+    {id:'disco',reason:'El texto más brillante en la historia del gaming. Una experiencia única.',match:'90% compatible'},
+    {id:'persona5',reason:'El JRPG más estiloso jamás creado con narrativa y personajes memorables.',match:'89% compatible'},
+    {id:'dead',reason:'Combate fluido y rejugabilidad infinita en un roguelite de élite.',match:'87% compatible'},
+    {id:'doometernal',reason:'El FPS más mecánicamente satisfactorio: metal hecho videojuego.',match:'86% compatible'},
+    {id:'inscryption',reason:'Un deckbuilder que te sorprenderá con sus múltiples capas de secretos.',match:'85% compatible'},
+    {id:'stardew',reason:'Para cuando necesitas un descanso de tanta acción.',match:'80% compatible'},
+    {id:'zelda',reason:'La exploración y construcción llevadas a su máxima expresión.',match:'90% compatible'},
+  ],
+  trending: [
+    {id:'elden',reason:'Sigue siendo tendencia 2 años después. El RPG definitivo de la generación.',match:'🔥 Trending #1'},
+    {id:'astro',reason:'GOTY 2024 por consenso unánime. La carta de amor a PlayStation.',match:'🔥 Trending #2'},
+    {id:'baldursgate3',reason:'Redefinió los RPG y el estándar de la industria en 2023.',match:'🔥 Trending #3'},
+    {id:'hades2',reason:'La comunidad de speedrun explota con nuevas técnicas en Early Access.',match:'🔥 Trending #4'},
+    {id:'re4r',reason:'El remake perfecto que superó al original en todos los aspectos.',match:'🔥 Trending #5'},
+    {id:'silenthillr',reason:'El regreso del horror psicológico más influyente ha sorprendido a todos.',match:'🔥 Trending #6'},
+  ],
+  hidden: [
+    {id:'titanfall2',reason:'La mejor campaña FPS jamás creada. Lanzado el mismo día que Battlefield 1.',match:'💎 Joya Oculta #1'},
+    {id:'celeste',reason:'Masterpiece indie que combina dificultad y narrativa sobre salud mental.',match:'💎 Joya Oculta #2'},
+    {id:'disco',reason:'RPG narrativo donde NO hay combate. Solo texto brillante y personajes.',match:'💎 Joya Oculta #3'},
+    {id:'noita',reason:'Cada píxel simulado físicamente. La profundidad más extrema del gaming.',match:'💎 Joya Oculta #4'},
+    {id:'inscryption',reason:'Un juego que no puedes describir sin spoilearlo. Juégalo sin saber nada.',match:'💎 Joya Oculta #5'},
+    {id:'ultrakill',reason:'El FPS indie más caótico y satisfactorio en Early Access.',match:'💎 Joya Oculta #6'},
+    {id:'dead',reason:'Motion Twin creó algo único: acción roguelite perfecta.',match:'💎 Joya Oculta #7'},
+    {id:'stardew',reason:'Un solo desarrollador creó el mejor simulador de granja jamás hecho.',match:'💎 Joya Oculta #8'},
+  ],
+  classic: [
+    {id:'minecraft',reason:'El juego más vendido de la historia. Lleva 13 años siendo relevante.',match:'🏆 Clásico Eterno'},
+    {id:'witcher3',reason:'El RPG open world que estableció el estándar moderno del género.',match:'🏆 RPG Definitivo'},
+    {id:'castlevania',reason:'El padre del género Metroidvania. 1997 y sigue siendo perfecto.',match:'🏆 Padre del Género'},
+    {id:'undertale',reason:'Demostró que un juego indie puede tener el mayor impacto cultural.',match:'🏆 Icono Cultural'},
+    {id:'hollow',reason:'Definió una generación de metroidvanias modernos.',match:'🏆 Indie Clásico'},
+    {id:'darksouls3',reason:'El soulslike que popularizó el género más influyente de la década.',match:'🏆 Género Influyente'},
+    {id:'stardew',reason:'Inspiró todo un género de life sims. Referente del indie gaming.',match:'🏆 Clásico Moderno'},
+    {id:'celeste',reason:'La historia de Madeline es un hito cultural del gaming.',match:'🏆 Obra Maestra'},
+  ]
+};
+
+// ===== STATE =====
+let currentGenre = 'all';
+let currentSRFilter = 'all';
+let isLoggedIn = false;
+let currentUser = {};
+let selectedAvatar = '🎮';
+
+// ===== INIT =====
+window.onload = function() {
+  renderGames();
+  renderSpeedruns('all');
+  renderRecs();
+  animateCounters();
+};
+
+function animateCounters() {
+  const targets = [{id:'counter1',val:2840},{id:'counter2',val:14200},{id:'counter3',val:89500},{id:'counter4',val:148}];
+  targets.forEach(t => {
+    let c=0; const step = Math.ceil(t.val/60);
+    const interval = setInterval(()=>{
+      c = Math.min(c+step, t.val);
+      const el = document.getElementById(t.id);
+      if(el) el.textContent = c.toLocaleString()+(t.id==='counter3'?'+':'');
+      if(c>=t.val) clearInterval(interval);
+    },30);
+  });
+}
+
+// ===== NAVIGATION =====
+function showPage(name, linkEl) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target = document.getElementById('page-'+name);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  if(linkEl) linkEl.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ===== GAMES PAGE =====
+function renderGames() {
+  const grid = document.getElementById('games-grid');
+  const search = (document.getElementById('search-input')||{}).value||'';
+  const filtered = games.filter(g => {
+    const matchGenre = currentGenre==='all'||g.genre===currentGenre;
+    const matchSearch = !search||g.title.toLowerCase().includes(search.toLowerCase())||g.studio.toLowerCase().includes(search.toLowerCase());
+    return matchGenre && matchSearch;
+  });
+  grid.innerHTML = filtered.map(g => `
+    <div class="game-item" onclick="openGameDetail('${g.id}')">
+      <div class="game-item-thumb" style="background:${g.color};position:relative;overflow:hidden;">
+        ${g.cover ? `<img src="${g.cover}" alt="${g.title}" style="width:100%;height:100%;object-fit:cover;display:block;position:absolute;top:0;left:0;" onerror="this.style.display='none'">` : ''}
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:2.5rem;opacity:${g.cover?'0.15':'1'};pointer-events:none;">${g.emoji}</div>
+        ${g.badge?`<div class="game-badge" style="position:absolute;top:0.5rem;right:0.5rem;z-index:2;">${g.badge}</div>`:''}
+      </div>
+      <div class="game-item-info">
+        <div class="game-item-title">${g.title}</div>
+        <div class="game-item-meta">
+          <span>${g.studio}</span>
+          <span style="color:var(--accent3);">★ ${g.rating}</span>
+        </div>
+        <div class="game-item-meta" style="margin-top:0.3rem;">
+          <span>${g.year}</span>
+          <span>${g.genreLabel}</span>
+        </div>
+        <div class="game-item-tags">
+          ${g.tags.slice(0,3).map(t=>`<span class="tag">${t}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterByGenre(btn, genre) {
+  currentGenre = genre;
+  document.querySelectorAll('.games-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGames();
+}
+
+function filterGames() { renderGames(); }
+
+// ===== GAME DETAIL =====
+function openGameDetail(id) {
+  const g = games.find(g=>g.id===id);
+  if(!g) return;
+  const srRows = g.speedruns.map((r,i)=>`
+    <tr class="${i<3?'rank-'+(i+1):''}">
+      <td style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:${i===0?'var(--accent3)':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--text2)'}">
+        ${i===0?'1':i===1?'2':i===2?'3':i+1}
+      </td>
+      <td class="runner-name">${r.runner}</td>
+      <td><span class="cat-badge">${r.cat}</span>${r.wr?` <span class="wr-badge">WR</span>`:''}</td>
+      <td class="time-cell">${r.time}</td>
+      <td>${r.platform}</td>
+      <td style="color:var(--text2);font-size:0.85rem;">${r.date}</td>
+    </tr>
+  `).join('');
+
+  const content = `
+    <div style="background:${g.color};height:500px;position:relative;overflow:hidden;">
+      ${g.cover ? `<img src="${g.cover}" alt="${g.title}" style="width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;filter:brightness(0.35);" onerror="this.style.display='none'">` : ''}
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12rem;opacity:0.07;">${g.emoji}</div>
+      <div style="position:absolute;bottom:0;left:0;right:0;padding:3rem 6rem;background:linear-gradient(to top,var(--bg) 0%,transparent 100%);">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:0.8rem;color:var(--accent);letter-spacing:3px;margin-bottom:1rem;">${g.genreLabel.toUpperCase()}</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,6vw,5rem);letter-spacing:3px;">${g.title}</div>
+        <div style="color:var(--text2);font-size:1.1rem;letter-spacing:2px;">${g.studio} · ${g.year} · ${g.platform}</div>
+      </div>
+      <div style="position:absolute;top:1rem;left:6rem;">
+        <button class="btn-secondary" onclick="showPage('games')" style="font-size:0.8rem;padding:8px 16px;">← VOLVER</button>
+      </div>
+    </div>
+    <div class="game-detail-body">
+      <div>
+        <p class="game-detail-desc">${g.desc}</p>
+        <div style="display:flex;gap:0.8rem;flex-wrap:wrap;margin-bottom:2rem;">
+          ${g.tags.map(t=>`<span class="tag">${t}</span>`).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.5rem;">
+          <div class="game-info-row"><span class="game-info-key">Desarrollador</span><span class="game-info-val">${g.studio}</span></div>
+          <div class="game-info-row"><span class="game-info-key">Año</span><span class="game-info-val">${g.year}</span></div>
+          <div class="game-info-row"><span class="game-info-key">Género</span><span class="game-info-val">${g.genreLabel}</span></div>
+          <div class="game-info-row"><span class="game-info-key">Plataformas</span><span class="game-info-val">${g.platform}</span></div>
+        </div>
+        <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="addToCollection('${g.id}')">+ MI COLECCIÓN</button>
+          <button class="btn-secondary" onclick="showPage('games')">← CATÁLOGO</button>
+        </div>
+      </div>
+      <div>
+        <div class="game-score-card">
+          <div>
+            <div class="score-big">${g.rating}</div>
+            <div class="score-label">PUNTUACIÓN GLOBAL</div>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-direction:column;">
+            ${'★'.repeat(Math.floor(g.rating/2))}${'☆'.repeat(5-Math.floor(g.rating/2))}
+            <span style="color:var(--text2);font-size:0.85rem;">Basado en miles de reseñas</span>
+          </div>
+          <div class="game-info-row"><span class="game-info-key">WR Speedrun</span><span class="time-cell">${g.speedruns[0].time}</span></div>
+          <div class="game-info-row"><span class="game-info-key">Runner WR</span><span class="game-info-val">${g.speedruns[0].runner}</span></div>
+          <div class="game-info-row"><span class="game-info-key">Categoría</span><span class="game-info-val">${g.speedruns[0].cat}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="speedrun-section" id="speedrun-anchor">
+      <div class="speedrun-title">RÉCORDS DE SPEEDRUN <span class="speedrun-badge">LIVE</span></div>
+      <div style="overflow-x:auto;">
+        <table class="speedrun-table">
+          <thead><tr><th>#</th><th>RUNNER</th><th>CATEGORÍA</th><th>TIEMPO</th><th>PLATAFORMA</th><th>FECHA</th></tr></thead>
+          <tbody>${srRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  document.getElementById('game-detail-content').innerHTML = content;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-game-detail').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function scrollToSpeedrun() {
+  const el = document.getElementById('speedrun-anchor');
+  if(el) el.scrollIntoView({behavior:'smooth'});
+}
+
+function addToCollection(gameId) {
+  if(!isLoggedIn){ showNotification('INICIA SESIÓN', 'Necesitas una cuenta para guardar juegos.'); setProfileTab('login'); setTimeout(()=>showPage('profile'),500); return; }
+  showNotification('¡AÑADIDO!', 'Juego añadido a tu colección.');
+}
+
+// ===== SPEEDRUNS PAGE =====
+function renderSpeedruns(filter) {
+  const tbody = document.getElementById('sr-tbody');
+  if(!tbody) return;
+  const data = filter==='all' ? allSpeedruns : allSpeedruns.filter(r=>r.gameId===filter);
+  tbody.innerHTML = data.map((r,i)=>`
+    <tr class="${i<3?'rank-'+(i+1):''}">
+      <td style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:${i===0?'var(--accent3)':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--text2)'}">
+        ${i+1}
+      </td>
+      <td style="cursor:pointer;color:var(--accent)" onclick="openGameDetail('${r.gameId}')">${r.game}</td>
+      <td><span class="cat-badge">${r.cat}</span>${r.wr?` <span class="wr-badge">WR</span>`:''}</td>
+      <td class="runner-name">${r.runner}</td>
+      <td class="time-cell">${r.time}</td>
+      <td>${r.platform}</td>
+      <td style="color:var(--text2);font-size:0.85rem;">${r.date}</td>
+    </tr>
+  `).join('');
+}
+
+function filterSR(btn, filter) {
+  currentSRFilter = filter;
+  document.querySelectorAll('#page-speedruns .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSpeedruns(filter);
+}
+
+// ===== RECOMMENDATIONS =====
+function renderRecs() {
+  Object.keys(recommendations).forEach(key => {
+    const gridId = key==='all'?'recs-grid':'recs-'+key+'-grid';
+    const el = document.getElementById(gridId);
+    if(!el) return;
+    el.innerHTML = recommendations[key].map(r=>{
+      const g = games.find(gm=>gm.id===r.id);
+      if(!g) return '';
+      return `
+        <div class="rec-card" onclick="openGameDetail('${g.id}')">
+          <div class="rec-thumb" style="background:${g.color};position:relative;overflow:hidden;flex-shrink:0;">
+            ${g.cover ? `<img src="${g.cover}" alt="${g.title}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display='none'">` : ''}
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.8rem;opacity:${g.cover?'0.2':'1'}">${g.emoji}</div>
+          </div>
+          <div>
+            <div class="rec-title">${g.title}</div>
+            <div class="rec-reason">${r.reason}</div>
+            <div class="rec-match">${r.match}</div>
+            <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+              <span class="tag">${g.genreLabel}</span>
+              <span style="color:var(--accent3);font-size:0.8rem;">★ ${g.rating}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  });
+}
+
+function showRecSection(btn, section) {
+  document.querySelectorAll('#page-recommendations .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['all','trending','hidden','classic'].forEach(s=>{
+    const el = document.getElementById('recs-'+s);
+    if(el) el.style.display = (s===section||section==='all'&&s==='all') ? 'block':'none';
+  });
+  document.getElementById('recs-all').style.display = section==='all'?'block':'none';
+}
+
+// ===== PROFILE =====
+function setProfileTab(tab) {
+  document.querySelectorAll('.profile-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.profile-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pane-'+tab).classList.add('active');
+  const tabs = document.querySelectorAll('.profile-tab');
+  if(tab==='login') tabs[0].classList.add('active');
+  else if(tab==='register') tabs[1].classList.add('active');
+  else if(tab==='myprofile') tabs[2]&&(tabs[2].classList.add('active'));
+}
+
+function doLogin() {
+  const user = document.getElementById('login-user').value;
+  const pass = document.getElementById('login-pass').value;
+  if(!user||!pass){ showNotification('ERROR','Completa todos los campos.'); return; }
+  isLoggedIn = true;
+  currentUser = { username: user, avatar: '🎮', handle: '@'+user.toLowerCase().replace(/\s/g,'_') };
+  document.getElementById('user-username').textContent = user.toUpperCase();
+  document.getElementById('user-handle').textContent = currentUser.handle;
+  document.getElementById('user-avatar').textContent = '🎮';
+  document.getElementById('tab-myprofile').style.display = 'block';
+  renderUserCollection();
+  setProfileTab('myprofile');
+  showNotification('¡BIENVENIDO!','Has iniciado sesión correctamente.');
+  document.getElementById('btn-profile-text') && (document.getElementById('btn-profile-text').textContent = user);
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value;
+  const user = document.getElementById('reg-user').value;
+  const email = document.getElementById('reg-email').value;
+  const pass = document.getElementById('reg-pass').value;
+  if(!name||!user||!email||!pass){ showNotification('ERROR','Completa todos los campos requeridos.'); return; }
+  isLoggedIn = true;
+  currentUser = { username: user, avatar: selectedAvatar, handle: '@'+user.toLowerCase() };
+  document.getElementById('user-username').textContent = user.toUpperCase();
+  document.getElementById('user-handle').textContent = currentUser.handle;
+  document.getElementById('user-avatar').textContent = selectedAvatar;
+  document.getElementById('tab-myprofile').style.display = 'block';
+  renderUserCollection();
+  setProfileTab('myprofile');
+  showNotification('¡CUENTA CREADA!', '¡Bienvenido a GameVerse, '+name+'!');
+}
+
+function doLogout() {
+  isLoggedIn = false;
+  document.getElementById('tab-myprofile').style.display = 'none';
+  setProfileTab('login');
+  showNotification('HASTA PRONTO','Has cerrado sesión.');
+}
+
+function renderUserCollection() {
+  const col = document.getElementById('user-collection');
+  const myGames = games.slice(0,6);
+  const pcts = [100,78,45,92,33,60];
+  col.innerHTML = myGames.map((g,i)=>`
+    <div class="collection-item">
+      <div class="collection-thumb" style="background:${g.color};display:flex;align-items:center;justify-content:center;font-size:2.5rem;">${g.emoji}</div>
+      <div class="collection-title">${g.title}</div>
+      <div class="collection-playtime">${Math.floor(Math.random()*200+10)}h jugadas</div>
+      <div class="completion-bar"><div class="completion-fill" style="width:${pcts[i]}%"></div></div>
+      <div style="font-size:0.7rem;color:var(--accent);margin-top:2px;text-align:center;font-family:'Share Tech Mono',monospace;">${pcts[i]}% completado</div>
+    </div>
+  `).join('');
+}
+
+function selectAvatar(el) {
+  document.querySelectorAll('.avatar-opt').forEach(a=>a.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedAvatar = el.textContent.trim();
+}
+
+function togglePlatform(btn) { btn.classList.toggle('selected'); }
+
+// ===== NOTIFICATION =====
+function showNotification(title, body) {
+  const n = document.getElementById('notification');
+  document.getElementById('notif-title').textContent = title;
+  document.getElementById('notif-body').textContent = body;
+  n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'), 3500);
+}
+
+// ===== MOBILE MENU =====
+function toggleMobileMenu() {
+  const nav = document.querySelector('.nav-links');
+  if(nav.style.display==='flex'){ nav.style.display='none'; }
+  else {
+    nav.style.cssText='display:flex;flex-direction:column;position:fixed;top:64px;left:0;right:0;background:rgba(7,11,20,0.97);padding:2rem;border-bottom:1px solid var(--border);z-index:999;gap:1rem;';
+  }
+}
+</script>
+</body>
+</html>
